@@ -4,7 +4,7 @@ Sistema para uma clínica pequena: recepção, triagem, prontuário, portal do p
 
 **Demonstração:** https://jvbmc.github.io/sistema-clinica/ · plano completo em [PLANO.md](PLANO.md)
 
-![Percurso: recepção marca a chegada, enfermagem faz a triagem, médico atende, gestor vê os indicadores](docs/demo.gif)
+![Percurso: login, agenda da recepção, fila e prontuário do médico, indicadores e auditoria do gestor](docs/demo.gif)
 
 > Dados fictícios. A classificação de risco é uma sugestão para estudo, não um dispositivo médico.
 

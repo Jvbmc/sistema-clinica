@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { horariosLivres, type Status } from './agenda'
+import { horariosLivres, preencherDias, type Status } from './agenda'
 
 const dia = '2030-03-04'
 const antes = new Date('2030-03-03T12:00')
@@ -35,4 +35,12 @@ test('horário cancelado ou com falta volta a ficar livre', () => {
 test('não oferece horário que já passou', () => {
   const l = horas(horariosLivres(dia, [], new Date(`${dia}T12:10`)))
   expect(l[0]).toBe('12:30')
+})
+test('preenche os dias sem atendimento com zero, do mais antigo para hoje', () => {
+  const r = preencherDias([{ dia: '2026-12-14', atendimentos: 3 }], 3, new Date(2026, 11, 15))
+  expect(r).toEqual([
+    { dia: '2026-12-13', atendimentos: 0 },
+    { dia: '2026-12-14', atendimentos: 3 },
+    { dia: '2026-12-15', atendimentos: 0 },
+  ])
 })

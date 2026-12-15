@@ -55,3 +55,13 @@ export function horariosLivres(
   }
   return livres
 }
+
+// Todos os dias do período, com zero onde não houve atendimento (dia vazio também é dado).
+export function preencherDias(porDia: { dia: string; atendimentos: number }[], dias: number, hoje = new Date()) {
+  const mapa = new Map(porDia.map((p) => [p.dia, p.atendimentos]))
+  return Array.from({ length: dias }, (_, i) => {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (dias - 1 - i))
+    const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    return { dia, atendimentos: mapa.get(dia) ?? 0 }
+  })
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { mensagemDeErro } from '../dados'
+import { preencherDias } from '../agenda'
 import { NOME_PAPEL, type Papel } from '../menu'
 import { NOME_RISCO, ORDEM, type Risco } from '../triagem'
 
@@ -14,16 +15,6 @@ type Dados = {
 }
 
 const dataBR = (d: string) => new Date(d + 'T00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-
-// Todos os dias do período, com zero onde não houve atendimento (dia vazio também é dado).
-export function preencherDias(porDia: Dados['por_dia'], dias: number, hoje = new Date()) {
-  const mapa = new Map(porDia.map((p) => [p.dia, p.atendimentos]))
-  return Array.from({ length: dias }, (_, i) => {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (dias - 1 - i))
-    const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    return { dia, atendimentos: mapa.get(dia) ?? 0 }
-  })
-}
 
 export function Indicadores() {
   const [dias, setDias] = useState(30)
@@ -41,6 +32,7 @@ export function Indicadores() {
 
   const taxa = dados && dados.consultas_passadas ? Math.round((dados.faltas / dados.consultas_passadas) * 100) : null
   const totalRiscos = dados ? Object.values(dados.riscos).reduce((s, n) => s + (n ?? 0), 0) : 0
+  const maiorRisco = dados ? Math.max(1, ...Object.values(dados.riscos).map((n) => n ?? 0)) : 1
 
   return (
     <>
@@ -87,7 +79,7 @@ export function Indicadores() {
                   return (
                     <li key={r}>
                       <span className={`status risco-${r}`}>{NOME_RISCO[r]}</span>
-                      <span className="barra"><span style={{ width: `${(n / totalRiscos) * 100}%` }} /></span>
+                      <span className="barra"><span style={{ width: `${(n / maiorRisco) * 100}%` }} /></span>
                       <span>{n} ({Math.round((n / totalRiscos) * 100)}%)</span>
                     </li>
                   )
@@ -124,14 +116,16 @@ function GraficoDias({ pontos }: { pontos: { dia: string; atendimentos: number }
           {pontos.map((p, i) => {
             const x = M.esq + i * passo + (passo - largura) / 2
             const h = A - M.base - y(p.atendimentos)
+            const r = Math.min(4, largura / 2, h)
             return (
               <g key={p.dia}>
                 {/* topo arredondado, base reta apoiada no eixo */}
                 {h > 0 && (
-                  <g fill={COR} opacity={ativo === null || ativo === i ? 1 : 0.55}>
-                    <rect x={x} y={y(p.atendimentos)} width={largura} height={h} rx={Math.min(4, largura / 2)} />
-                    <rect x={x} y={y(p.atendimentos) + h / 2} width={largura} height={h / 2} />
-                  </g>
+                  <path
+                    fill={COR} opacity={ativo === null || ativo === i ? 1 : 0.55}
+                    d={`M${x},${A - M.base} V${y(p.atendimentos) + r} Q${x},${y(p.atendimentos)} ${x + r},${y(p.atendimentos)}
+                        H${x + largura - r} Q${x + largura},${y(p.atendimentos)} ${x + largura},${y(p.atendimentos) + r} V${A - M.base} Z`}
+                  />
                 )}
                 <rect
                   x={M.esq + i * passo} y={M.topo} width={passo} height={A - M.topo - M.base}
@@ -182,6 +176,7 @@ export function Usuarios() {
     const { data, error } = await supabase.from('perfis').select('id, nome, papel, registro_profissional, demo').neq('papel', 'paciente').order('nome')
     if (error) return setErro('Não foi possível carregar os usuários.')
     setPerfis(data as Perfil[])
+    if (data.find((p) => p.id === s.session?.user.id)?.demo) return // o banco recusaria; nem pergunta
     const r = await supabase.rpc('contas_sem_papel')
     setContas(r.error ? [] : (r.data as Conta[]))
   }

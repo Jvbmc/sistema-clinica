@@ -83,13 +83,3 @@ insert into exames (paciente_id, nome, valor, unidade, referencia, data) values
   ('10000000-0000-0000-0000-000000000001', 'Glicemia de jejum', 141, 'mg/dL', '70 a 99', current_date - 180),
   ('10000000-0000-0000-0000-000000000001', 'Glicemia de jejum', 128, 'mg/dL', '70 a 99', current_date - 65),
   ('10000000-0000-0000-0000-000000000002', 'Creatinina', 1.1, 'mg/dL', '0,7 a 1,3', current_date - 40);
-
--- Amostra do CID-10; a tabela completa do DATASUS entra na etapa 3.
-insert into cid10 (codigo, descricao) values
-  ('E11.9', 'Diabetes mellitus não-insulino-dependente - sem complicações'),
-  ('I10',   'Hipertensão essencial (primária)'),
-  ('J02.9', 'Faringite aguda não especificada'),
-  ('J06.9', 'Infecção aguda das vias aéreas superiores não especificada'),
-  ('M54.5', 'Dor lombar baixa'),
-  ('R51',   'Cefaléia'),
-  ('Z00.0', 'Exame médico geral');

@@ -87,3 +87,26 @@ textarea { font: inherit; padding: 0.45rem; border: 1px solid #b8c2cc; border-ra
 .risco-verde { background: #dff3e4; color: #1d5e2f; }
 .risco-azul { background: #e3ecfb; color: #1f4690; }
 .cartao.risco-vermelho, .cartao.risco-amarelo, .cartao.risco-verde, .cartao.risco-azul { border: 0; margin: 0; }
+
+/* Etapa 3 */
+.grade-larga { display: grid; gap: 0.75rem; }
+.prontuario { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 800px) { .prontuario { grid-template-columns: 1fr; } }
+.linha-tempo { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.evento { background: #fff; border: 1px solid #dde3ea; border-left: 4px solid #b8c2cc; border-radius: 6px; padding: 0.75rem 1rem; }
+.evento p { margin: 0.25rem 0; }
+.evento-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.adendo { margin: 0.75rem 0 0.5rem 0.75rem; padding-left: 0.75rem; border-left: 3px solid #f0c36d; }
+.texto-clinico { margin: 0.5rem 0; }
+.texto-clinico dt { font-weight: 600; font-size: 0.85rem; color: #556070; }
+.texto-clinico dd { margin: 0 0 0.4rem; white-space: pre-wrap; }
+.cids { list-style: none; padding: 0; display: grid; gap: 0.3rem; }
+.grafico { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 0.75rem; margin: 0 0 1rem; }
+.grafico figcaption span { color: #666666; font-size: 0.85rem; }
+.grafico-area { position: relative; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grafico rect:focus { outline: none; }
+.grafico rect:focus-visible { outline: 2px solid #1c2430; }
+.dica { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: #1c2430; color: #fff; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.8rem; pointer-events: none; white-space: nowrap; }
+.grafico details { margin-top: 0.4rem; font-size: 0.85rem; }
+.grafico table { margin: 0.4rem 0 0; }

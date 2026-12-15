@@ -20,7 +20,7 @@ export type Sinais = {
   saturacao?: number | null
 }
 
-const ORDEM: Risco[] = ['vermelho', 'amarelo', 'verde', 'azul']
+export const ORDEM: Risco[] = ['vermelho', 'amarelo', 'verde', 'azul']
 
 type Regra = [Risco, (s: Required<Sinais>) => boolean, string]
 
@@ -61,4 +61,11 @@ export function idade(nascimento: string, hoje = new Date()): number {
   let anos = hoje.getFullYear() - n.getFullYear()
   if (hoje < new Date(hoje.getFullYear(), n.getMonth(), n.getDate())) anos--
   return anos
+}
+
+/** Fila do médico: quem já está em atendimento primeiro, depois por risco e, no mesmo risco,
+ *  por ordem de chegada. Sem triagem conta como azul. */
+export function ordenarFila<T extends { status: string; chegada_em: string; triagem: { risco: Risco } | null }>(itens: T[]): T[] {
+  const peso = (i: T) => (i.status === 'em_atendimento' ? -1 : ORDEM.indexOf(i.triagem?.risco ?? 'azul'))
+  return [...itens].sort((a, b) => peso(a) - peso(b) || a.chegada_em.localeCompare(b.chegada_em))
 }

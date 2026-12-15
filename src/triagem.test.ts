@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { idade, sugerirRisco, type Sinais } from './triagem'
+import { idade, ordenarFila, sugerirRisco, type Sinais } from './triagem'
 
 const normal: Sinais = {
   pressao_sistolica: 120, pressao_diastolica: 80, freq_cardiaca: 75,
@@ -61,4 +61,18 @@ test('idade conta o aniversário', () => {
   const hoje = new Date('2026-12-15T10:00')
   expect(idade('1968-12-15', hoje)).toBe(58)
   expect(idade('1968-12-16', hoje)).toBe(57)
+})
+
+test('fila do médico: em atendimento, depois risco, depois chegada', () => {
+  const item = (id: string, risco: 'vermelho' | 'amarelo' | 'verde' | 'azul' | null, chegada: string, status = 'aguardando') =>
+    ({ id, status, chegada_em: `2026-12-15T${chegada}:00Z`, triagem: risco ? { risco } : null })
+  const fila = ordenarFila([
+    item('verde-cedo', 'verde', '08:00'),
+    item('sem-triagem', null, '07:00'),
+    item('vermelho-tarde', 'vermelho', '09:30'),
+    item('amarelo-2', 'amarelo', '09:00'),
+    item('amarelo-1', 'amarelo', '08:30'),
+    item('atendendo', 'azul', '09:45', 'em_atendimento'),
+  ])
+  expect(fila.map((i) => i.id)).toEqual(['atendendo', 'vermelho-tarde', 'amarelo-1', 'amarelo-2', 'verde-cedo', 'sem-triagem'])
 })

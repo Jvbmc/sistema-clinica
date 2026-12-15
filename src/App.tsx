@@ -5,7 +5,7 @@ import { supabase } from './supabase'
 import { Login } from './Login'
 import { MENU, NOME_PAPEL, type Papel } from './menu'
 
-type Perfil = { nome: string; papel: Papel }
+type Perfil = { nome: string; papel: Papel; aguardandoVinculo?: boolean }
 
 export function App() {
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined)
@@ -25,7 +25,12 @@ export function App() {
       .select('nome, papel')
       .eq('id', sessao.user.id)
       .maybeSingle()
-      .then(({ data }) => setPerfil(data))
+      .then(async ({ data }) => {
+        if (data?.papel !== 'paciente') return setPerfil(data)
+        // Paciente sem ficha visível = CPF já existia e a recepção ainda não confirmou a identidade.
+        const { data: ficha } = await supabase.from('pacientes').select('id').maybeSingle()
+        setPerfil({ ...data, aguardandoVinculo: !ficha })
+      })
   }, [sessao?.user.id])
 
   if (sessao === undefined) return <p className="carregando">Carregando…</p>
@@ -55,6 +60,12 @@ export function App() {
         <button onClick={() => supabase.auth.signOut()}>Sair</button>
       </header>
       <main>
+        {perfil.aguardandoVinculo && (
+          <p className="pendente" role="status">
+            Seu CPF já tem ficha nesta clínica. Para proteger seus dados, a recepção confirma sua identidade antes de
+            liberar o acesso. Leve um documento com foto na próxima visita.
+          </p>
+        )}
         <Routes>
           {itens.map((i) => (
             <Route key={i.caminho} path={i.caminho} element={<h1>{i.rotulo}</h1>} />

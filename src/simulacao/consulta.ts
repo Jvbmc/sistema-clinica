@@ -141,8 +141,8 @@ class Consulta implements PromiseLike<Resultado> {
         if (e) return { data: null, error: e }
       }
       tabela.push(...novas)
-      this.aoGravar()
       novas.forEach((n) => this.gatilhos.depois(this.tabela, 'insert', n))
+      this.aoGravar() // depois dos gatilhos, para gravar também o que eles mudaram
       return { linhas: novas }
     }
     const alvo = tabela.filter((l) => this.filtros.every((f) => f(l)))
@@ -153,8 +153,8 @@ class Consulta implements PromiseLike<Resultado> {
     }
     if (op === 'update') alvo.forEach((l, i) => Object.assign(l, mudadas[i]))
     else this.banco[this.tabela] = tabela.filter((l) => !alvo.includes(l))
-    if (alvo.length) this.aoGravar()
     alvo.forEach((l) => this.gatilhos.depois(this.tabela, op, l))
+    if (alvo.length) this.aoGravar()
     return { linhas: alvo }
   }
 }

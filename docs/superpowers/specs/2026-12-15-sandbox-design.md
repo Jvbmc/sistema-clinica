@@ -1,136 +1,105 @@
-# Sandbox: uma clínica particular por visitante
+# Sandbox: simulação no navegador
 
 Data: 2026-12-15 · Parte 1 de 3 (depois vêm o novo visual e o tutorial)
+Substitui o design anterior ("clínica particular por visitante"), descartado: o dono não quer os dados gravados.
 
 ## Intenção
 
-O sistema fica como demonstração pública (não haverá banco separado para uma clínica real). Quem visita deve poder **criar a própria conta, escolher "paciente" ou "equipe" e inventar dados** para ver a interface funcionando, sem atrapalhar outros visitantes e sem ver os dados deles. As contas prontas (`*@demo.clinica`) continuam existindo para quem só quer olhar.
+Quem visita precisa conseguir **experimentar todas as funcionalidades sem criar conta e sem gravar nada**. Os dados são fictícios, vivem só naquela aba e somem ao recomeçar ou fechar. As contas prontas continuam mostrando o sistema real, com o banco e suas permissões.
 
-Público: além de quem avalia o sistema, o público de uma clínica inclui muitos idosos. O sandbox precisa ser simples: poucos campos, um botão para gerar dados, nada técnico na tela.
+Público: inclui muitos idosos. A entrada deve ser um clique, sem formulário, e deve ficar sempre claro que é uma simulação.
 
 ## Objetivos
 
-- "Criar conta" passa a criar sempre um **sandbox**: nome, e-mail, senha e o tipo (Paciente / Equipe). Sem CPF, sem nascimento: o que for obrigatório no banco é inventado pelo sistema.
-- Cada sandbox é uma **clínica particular**: o visitante só vê os dados da própria clínica; ninguém mais vê os dele.
-- **Equipe**: uma barra no topo troca o papel na hora entre Recepção, Enfermagem, Médico e Gestor, sem sair e entrar. O papel inicial é Recepção.
-- **Paciente**: fica só como paciente (mostra o lado de quem é atendido).
-- **Gerar dados de exemplo**: um botão que preenche a clínica.
-  - Equipe: ~8 pacientes, a agenda de hoje em vários estados (agendado, chegou, aguardando com triagem), alguns exames e atendimentos assinados no passado; as consultas de hoje ficam com o próprio visitante como médico, para que a fila dele tenha gente ao virar "Médico".
-  - Paciente: consultas passadas e uma futura, exames com histórico (para os gráficos) e atendimentos assinados.
-- **Recomeçar**: apaga todos os dados da clínica particular e deixa a conta como recém-criada (o visitante pode gerar de novo).
-- Sandboxes **abandonados somem sozinhos**: conta sem login há mais de 7 dias é apagada com tudo o que criou (pg_cron diário).
-- As permissões por papel continuam valendo dentro de cada clínica (a recepção do sandbox não lê prontuário, etc.); o isolamento entre clínicas também é regra do banco, não da tela.
+- **Entrada:** na tela de login, junto das contas prontas, um cartão "Simulação" ("Teste tudo à vontade; nada é salvo"). Um clique entra, sem e-mail nem senha.
+- **Barra no topo:**
+  - mostra "Simulação · nada é salvo";
+  - tem botões para os 5 papéis (Recepção, Enfermagem, Médico, Paciente, Gestor), com o atual marcado;
+  - tem "Recomeçar" (com confirmação) e "Sair da simulação".
+  - Trocar de papel muda o menu e leva à primeira tela do papel.
+- **Dados ao entrar,** gerados relativos ao dia de hoje:
+  - cerca de 8 pacientes;
+  - a agenda de hoje em vários estados (agendado, chegou, aguardando com triagem);
+  - exames com histórico, para os gráficos;
+  - alguns atendimentos assinados no passado;
+  - uma consulta futura da paciente do papel Paciente.
+  - Na simulação, o médico é sempre o mesmo profissional fictício. A "você médico" atende a fila de hoje.
+- **Fluxo completo** com as telas atuais, sem mudar como cada tela funciona:
+  - cadastrar paciente e agendar;
+  - marcar chegada, falta e cancelamento;
+  - fazer a triagem;
+  - chamar o paciente, atender com CID, assinar e escrever adendo;
+  - no papel Paciente, ver e cancelar consulta futura, exames e atendimentos;
+  - no papel Gestor, ver indicadores, usuários e auditoria (que registra as aberturas de prontuário feitas na simulação).
+- **Regras de negócio que as telas mostram,** imitadas na simulação:
+  - CPF e CNS válidos;
+  - horário sem conflito;
+  - a triagem leva a consulta para "aguardando";
+  - assinar conclui a consulta;
+  - atendimento assinado não muda, só ganha adendo;
+  - o paciente só cancela consulta futura e ainda "agendada".
+- **Onde os dados vivem:** no `sessionStorage` da aba. Recarregar a página mantém a simulação; fechar a aba ou "Recomeçar" apaga tudo.
+- **Criar conta sai da tela:**
+  - remove `Cadastro.tsx` e o link no login;
+  - remove a lista de pedidos de vínculo (tela Pacientes) e o aviso "aguardando vínculo" (App);
+  - desliga o cadastro aberto no Supabase (`enable_signup = false`, por `config push`), para ninguém criar conta pela API.
 
-## Fora do escopo (não-objetivos)
+## Fora do escopo
 
-- Banco separado ou clínica de verdade em produção.
-- Convidar outra pessoa para o próprio sandbox, ou várias contas na mesma clínica particular.
-- Paciente do sandbox trocar para papéis da equipe.
-- Confirmação de e-mail (segue desligada).
-- Novo visual e tutorial (partes 2 e 3; aqui só o mínimo de tela, no estilo atual).
+- Gravar algo da simulação no banco, ou entre abas e dispositivos.
+- Imitar as permissões do banco (RLS). Na simulação, o menu do papel já limita as telas; quem quiser ver as permissões reais usa as contas prontas.
+- Mudanças no banco: nenhuma migração. As funções e tabelas de vínculo ficam lá, sem uso.
+- Novo visual e tutorial (partes 2 e 3).
 
-## Anti-objetivos (falharia mesmo funcionando)
+## Anti-objetivos
 
-- Um visitante ver ou alterar qualquer dado de outro sandbox ou da clínica pública.
-- Um visitante conseguir, de dentro do sandbox, virar gestor da clínica pública ou mexer nas contas de demonstração.
-- O cadastro ficar mais difícil do que hoje (mais campos, termos técnicos).
-- Dados de sandbox se acumulando para sempre.
-
-## Restrições
-
-- Supabase gratuito, um projeto só (`sistema-clinica`), sem vaga para outro.
-- PostgREST expõe só o schema `public`: nada de schema por visitante.
-- Os testes pgTAP existentes (78) continuam passando, adaptados onde a regra mudou.
-- Toda mudança remota (migração, push) só com aprovação explícita do dono, como nas etapas anteriores.
+- Algum dado da simulação chegar ao Supabase.
+- O visitante achar que está mexendo em dados reais: a barra de simulação fica sempre visível.
+- Quem não usa a simulação baixar o código dela.
+- Telas com dois caminhos de código (um para o real, outro para a simulação).
 
 ## Abordagens consideradas
 
 | | Como | Ficou? |
 |---|---|---|
-| **A. Marca de clínica em cada registro** | Tabela `clinicas`; cada tabela de dados ganha `clinica_id`; RLS passa a exigir `clinica_id = minha_clinica()` além do papel | **Escolhida**: é o sistema real de ponta a ponta, permissões preservadas, e serve de base para várias clínicas no futuro. Custo: toca todas as tabelas, políticas, funções e testes |
-| B. Banco/schema por visitante | Um banco ou schema para cada sandbox | Descartada: sem vaga no Supabase gratuito e PostgREST não serve schemas dinâmicos |
-| C. Sandbox simulado no navegador | Dados falsos sem Supabase | Descartada: deixa de mostrar o sistema real (RLS, auditoria, assinatura) |
+| **A. Imitação do cliente Supabase no navegador** | Na simulação, `supabase` passa a ser um objeto que responde às mesmas chamadas (`from().select()…`, `rpc`, `auth`) com dados em memória | **Escolhida**: as telas não mudam, nada vai ao servidor, é instantânea |
+| B. Banco real, conta anônima temporária | Dados no Supabase, isolados por visitante e apagados ao sair | Descartada: exige isolar o banco inteiro para dados que serão jogados fora |
+| C. Postgres no navegador (PGlite) com as migrações reais | O banco de verdade rodando na aba | Descartada: ~3 MB a mais e ainda precisaria traduzir as chamadas do Supabase para SQL |
 
-Decidido com o dono:
-- Abordagem A.
-- "Criar conta" sempre cria sandbox; o fluxo antigo sai da tela: vínculo de CPF já cadastrado (`pedidos_vinculo`, `aprovar_vinculo`, lista na tela Pacientes) e conta de equipe esperando o gestor (`contas_sem_papel`, seção da tela Usuários).
-- Equipe troca de papel pela barra; paciente fica paciente.
-- O gestor real já criado (`emaillegal@gmail.com`) continua na clínica pública.
+Decidido com o dono: A; "Criar conta" sai; a simulação entra como uma das opções de demonstração.
 
 ## O design
 
-### Banco
-
-- `clinicas (id uuid pk, nome text, sandbox boolean, dono uuid references auth.users on delete cascade, tipo text check in ('paciente','equipe') null, criada_em)`.
-  - Clínica pública: uma linha fixa, id conhecido, `sandbox = false`, `dono = null`. Todos os dados atuais (seed, contas demo, gestor real) migram para ela.
-  - Apagar o dono apaga a clínica (`on delete cascade`), e apagar a clínica apaga tudo que é dela.
-- `clinica_id uuid not null references clinicas on delete cascade` em: `perfis`, `pacientes`, `agendamentos`, `triagens`, `atendimentos`, `exames`, `auditoria`. Default: `minha_clinica()`, para que os inserts do app não precisem enviar o campo.
-  - `cid10` continua global.
-- `minha_clinica()`: `security definer`, lê `perfis.clinica_id` de `auth.uid()`.
-- Unicidade passa a ser por clínica: `unique (clinica_id, cpf)`, `unique (clinica_id, cns)`. O conflito de agenda já é por profissional, e profissional pertence a uma clínica, então fica como está.
-- **Todas** as políticas de RLS ganham `clinica_id = minha_clinica()`. Inclui `"todos leem perfis"`, que hoje é `using (true)` e expõe nomes de todos.
-- Funções `security definer` que leem tabelas passam a filtrar pela clínica de quem chama: `abrir_prontuario`, `cancelar_consulta`, `indicadores`, `auditoria_prontuarios`, `buscar_cid` (não precisa) e `meu_paciente_id` (já é por usuário).
-- Triggers que inserem em outras tabelas (`audita`, `triagem_concluida`, `atendimento_assinado`) gravam o `clinica_id` da linha de origem, não `minha_clinica()`: cron e seed rodam sem usuário.
-- Integridade entre clínicas: um agendamento não pode apontar para paciente ou profissional de outra clínica, e o mesmo vale para triagem, atendimento e exame. Garantir por trigger ou FK composta; fica a cargo de quem constrói, mas tem teste.
-- Cadastro: o trigger `novo_usuario` passa a criar o sandbox quando o metadata tem `sandbox: true` e `tipo`:
-  - cria a `clinicas` com `dono` = usuário;
-  - cria o perfil: papel `recepcao` para equipe, `paciente` para paciente;
-  - para paciente, cria também a ficha em `pacientes`, com CPF válido gerado e nascimento e sexo genéricos que o visitante pode editar depois, se houver tela para isso (não é objetivo).
-  - Metadata sem `sandbox` (só o seed e as contas criadas à mão) não cria nada, como hoje.
-- `trocar_papel(p papel)`: só se a clínica de quem chama for sandbox do tipo `equipe` e o papel pedido for da equipe. Contorna a regra "ninguém muda o próprio papel", que continua valendo fora do sandbox.
-- `gerar_dados_exemplo()`: só no próprio sandbox. Insere o descrito nos objetivos e devolve um resumo.
-  - **Limite**: não gera se a clínica já tiver mais de 100 pacientes, para evitar abuso.
-  - O médico das consultas de hoje (equipe) é o visitante.
-  - O histórico do paciente precisa de um médico: o sandbox ganha **um médico fictício**, um usuário em `auth.users` sem senha utilizável e com e-mail em domínio `.invalid`, mais o perfil `medico` na clínica. Ele não faz login, aparece como "Dra. Exemplo" e é apagado com a clínica. Por isso, quando o dono é apagado, o médico fictício tem de ir junto: apagar a clínica remove os usuários fictícios dela.
-- `recomecar_sandbox()`: apaga os dados da própria clínica (pacientes, agenda, triagens, atendimentos, exames, auditoria e médico fictício) e mantém conta e perfil. Para paciente, recria a ficha. Precisa passar por cima da imutabilidade do atendimento assinado só nesse caminho (a trava já ignora quando não há `auth.uid()`; aqui há, então a função liga uma marca de sessão que a trava respeita, ou equivalente).
-- Limpeza diária (pg_cron): apaga de `auth.users` os donos de sandbox **sem atividade há mais de 7 dias**; o cascade leva a clínica e tudo junto, inclusive o médico fictício. *Decisão de quem escreveu:* atividade = o mais recente entre `last_sign_in_at` e a última linha de `auditoria` da clínica, porque quem fica logado por dias renova a sessão sem atualizar `last_sign_in_at` e seria apagado no meio do uso.
-- Proteções da demo continuam: contas `@demo.clinica` intocáveis, senhas restauradas, agenda diária da clínica pública. `agenda_demo` passa a filtrar pela clínica pública.
-- Sai: `pedidos_vinculo`, `aprovar_vinculo`, `contas_sem_papel` e o ramo de CPF do `novo_usuario`.
-
-### Tela (estilo atual; o visual novo vem na parte 2)
-
-- **Criar conta**:
-  - dois cartões grandes, "Sou paciente" e "Sou da equipe", com uma frase cada sobre o que a pessoa vai ver;
-  - depois os campos nome, e-mail e senha;
-  - o aviso de dados fictícios continua.
-- **Barra do sandbox**, no topo, só em contas sandbox:
-  - "Sua clínica de teste" e, para equipe, botões de papel com o atual marcado;
-  - à direita, "Gerar dados de exemplo" e "Recomeçar", este com confirmação.
-  - Trocar de papel atualiza o menu e leva à primeira tela do papel novo.
-- **Clínica vazia**: cada tela sem dados mostra uma frase e o botão "Gerar dados de exemplo", em vez de só "Nenhum…".
-- **Médicos**: em sandbox de equipe, o próprio visitante aparece na lista de profissionais da Agenda e do Novo agendamento como "Você (médico)", qualquer que seja o papel atual. Assim a recepção agenda com ele, e ao virar Médico a fila tem as consultas.
-- Removidos:
-  - lista de pedidos de vínculo na tela Pacientes;
-  - seção "Contas aguardando papel" na tela Usuários;
-  - aviso "aguardando vínculo" no App;
-  - opção "Da equipe da clínica" com espera pelo gestor.
-- Tela Usuários num sandbox mostra só o próprio visitante e o médico fictício, sem edição. A troca é pela barra.
-
-### Testes
-
-- pgTAP, novo arquivo de isolamento:
-  - dois sandboxes não se veem em nenhuma tabela nem pelas funções;
-  - o sandbox não vê a clínica pública e vice-versa;
-  - não dá para inserir agendamento com paciente de outra clínica;
-  - `trocar_papel` funciona no sandbox de equipe e falha no de paciente e na clínica pública;
-  - o gerador respeita o limite;
-  - `recomecar_sandbox` limpa só a própria clínica;
-  - a limpeza por idade apaga em cascata, médico fictício incluso.
-- Testes atuais adaptados: CPF único por clínica e cadastro novo no lugar do vínculo.
-- Vitest para lógica nova pura, se surgir.
-- README: trocar o aviso "o banco é compartilhado, as contas de demonstração veem os cadastros" pela explicação do sandbox (cada conta criada é uma clínica particular, apagada após 7 dias sem uso). *Decisão de quem escreveu.*
-- No navegador, na produção, depois da aprovação:
-  - criar um sandbox de equipe e outro de paciente;
-  - gerar dados;
-  - fazer o fluxo completo trocando de papel;
-  - confirmar que um não vê o outro;
-  - recomeçar;
-  - apagar as contas de teste.
+- **Troca do cliente.** `src/supabase.ts` exporta `supabase`, que hoje é sempre o cliente real.
+  - Passa a exportar o real ou a imitação, conforme a simulação esteja ativa: marca no `sessionStorage`, decidida no carregamento.
+  - Entrar e sair da simulação grava ou limpa a marca e recarrega a página. Assim, nenhuma tela guarda referência ao cliente antigo.
+  - A imitação é carregada com `import()` dinâmico, num pedaço separado do bundle.
+- **Imitação**, em `src/simulacao/`:
+  - **Banco em memória:** tabelas como listas, salvas no `sessionStorage` a cada escrita.
+  - **Consultas:** cobre o que as telas usam hoje:
+    - `select` com colunas e um nível de relação (`pacientes(nome)`, `perfis(nome)`, `triagens(risco, queixa)`);
+    - `eq`, `neq`, `in`, `gte`, `lt`, `ilike`, `order`, `limit`, `single` e `maybeSingle`;
+    - `insert`, `update` e `delete`, com `.select()` depois.
+    - Retorna `{ data, error }` no mesmo formato, com `error.code` igual ao do Postgres (`23505`, `23P01`, `42501`, `23514`), para que `mensagemDeErro` funcione.
+    - Filtro ou relação não suportado gera erro explícito no console, nunca resultado silencioso errado.
+  - **Funções:** `abrir_prontuario`, `cancelar_consulta`, `indicadores`, `auditoria_prontuarios`, `buscar_cid` e `contas_sem_papel` (lista vazia).
+  - **CID-10:** uma lista curta (cerca de 60 códigos comuns em consultório). *Decisão de quem escreveu:* os 14 mil códigos pesam demais; a lista curta cobre os exemplos.
+  - **Auth:**
+    - `getSession` devolve uma sessão falsa do papel atual;
+    - `onAuthStateChange` funciona;
+    - `signOut` sai da simulação.
+    - O papel é o `id` do usuário falso: um usuário fixo por papel, como as contas demo.
+- **Barra:** `src/simulacao/BarraSimulacao.tsx`, mostrada pelo App quando a simulação está ativa.
+- **Testes:**
+  - Vitest para a imitação de consultas (filtros, relação, ordenação, códigos de erro);
+  - Vitest para as regras de negócio (conflito de horário, triagem, assinatura, imutabilidade, cancelamento);
+  - Vitest para o gerador (datas relativas a hoje, CPFs válidos).
+  - No navegador: o fluxo completo nos 5 papéis, Recomeçar, recarregar a página mantendo os dados e fechar a aba apagando.
+  - Na aba Rede, nenhuma requisição ao Supabase durante a simulação.
+- **README:** a simulação entra nas contas de demonstração. O parágrafo do "banco compartilhado" muda, porque sem cadastro aberto ninguém de fora cria pacientes.
 
 ## A cargo de quem constrói
 
-- Forma exata da integridade entre clínicas (trigger ou FK composta).
-- Como `recomecar_sandbox` passa pela trava de atendimento assinado.
-- Conteúdo exato dos dados de exemplo (nomes, valores, queixas), reaproveitando o padrão do `agenda_demo` e do seed.
-- Nome e id fixo da clínica pública.
-- Textos das telas, curtos e sem termos técnicos.
+- A forma interna da imitação de consultas, sem cobrir mais do que as telas usam.
+- Os nomes e valores dos dados fictícios, reaproveitando o seed.
+- Os textos exatos da barra e do cartão, curtos e sem termos técnicos.

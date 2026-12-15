@@ -42,3 +42,35 @@ main { padding: 1rem; max-width: 1100px; margin: 0 auto; }
 .carregando { text-align: center; margin-top: 3rem; }
 button.link { background: none; color: var(--primaria); text-decoration: underline; }
 .pendente { background: #fff6e0; border: 1px solid #f0c36d; border-radius: 6px; padding: 0.75rem 1rem; }
+
+/* Etapa 1 */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.linha { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }
+.topo h1 { margin-right: auto; }
+.grade { display: grid; gap: 0.75rem; max-width: 560px; }
+label { display: grid; gap: 0.25rem; }
+input, select { font: inherit; padding: 0.45rem; border: 1px solid #b8c2cc; border-radius: 6px; background: #fff; }
+fieldset { border: 1px solid #dde3ea; border-radius: 6px; }
+.cartao { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+button.secundario { background: #fff; color: var(--primaria); border: 1px solid var(--primaria); }
+a.botao { padding: 0.5rem 1rem; border-radius: 6px; background: var(--primaria); color: #fff; text-decoration: none; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin: 0.5rem 0 1.5rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e6eaef; }
+td.acoes { display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap; }
+tr.apagado td { color: #7a8594; }
+.vazio { color: #556070; }
+.pedidos { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.pedidos li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pedidos li span { flex: 1; min-width: 260px; }
+.resultados { list-style: none; padding: 0; display: grid; gap: 0.25rem; }
+.horarios { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.horario { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.6rem; border: 1px solid #b8c2cc; border-radius: 6px; background: #fff; cursor: pointer; }
+.horario.escolhido { border-color: var(--primaria); background: #e3f1f1; font-weight: 600; }
+.status { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.status-agendado { background: #e8eef7; color: #23476e; }
+.status-chegou, .status-em_triagem { background: #fff1cc; color: #6b4e00; }
+.status-aguardando { background: #ffe2c7; color: #7a3a00; }
+.status-em_atendimento { background: #dcefff; color: #0a4d80; }
+.status-concluido { background: #dff3e4; color: #1d5e2f; }
+.status-faltou { background: #fde2e1; color: #8a1c17; }
+.status-cancelado { background: #eceef1; color: #4b5563; }

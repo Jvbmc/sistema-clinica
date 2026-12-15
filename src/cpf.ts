@@ -1,5 +1,7 @@
 export const soDigitos = (texto: string) => texto.replace(/\D/g, '')
 
+export const formatarCpf = (cpf: string) => cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
+
 // Mesma regra de cpf_valido() no banco; aqui é só para avisar antes de enviar.
 export function cpfValido(texto: string): boolean {
   const c = soDigitos(texto)

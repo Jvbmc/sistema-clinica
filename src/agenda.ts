@@ -1,0 +1,57 @@
+export type Status =
+  | 'agendado' | 'chegou' | 'em_triagem' | 'aguardando' | 'em_atendimento' | 'concluido' | 'faltou' | 'cancelado'
+
+export const NOME_STATUS: Record<Status, string> = {
+  agendado: 'Agendado',
+  chegou: 'Chegou',
+  em_triagem: 'Em triagem',
+  aguardando: 'Aguardando médico',
+  em_atendimento: 'Em atendimento',
+  concluido: 'Concluído',
+  faltou: 'Faltou',
+  cancelado: 'Cancelado',
+}
+
+// Horários que não ocupam a agenda (iguais ao WHERE da restrição agenda_sem_conflito no banco).
+export const LIBERA_HORARIO: Status[] = ['cancelado', 'faltou']
+
+// shortcut: expediente fixo de 08:00 às 18:00 em blocos de 30 min, no fuso do navegador;
+// quando cada profissional tiver o próprio expediente, ler de uma tabela.
+const ABRE = 8
+const FECHA = 18
+export const DURACAO_MIN = 30
+
+/** Dia 'AAAA-MM-DD' no fuso local → limites em ISO para filtrar no banco. */
+export function limitesDoDia(dia: string): [string, string] {
+  const inicio = new Date(`${dia}T00:00`)
+  const fim = new Date(inicio)
+  fim.setDate(fim.getDate() + 1)
+  return [inicio.toISOString(), fim.toISOString()]
+}
+
+export const hojeLocal = (agora = new Date()) =>
+  `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`
+
+export const hora = (iso: string | Date) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+/** Blocos livres do dia: dentro do expediente, sem sobrepor horário ocupado e ainda não passados. */
+export function horariosLivres(
+  dia: string,
+  ocupados: { inicio: string; fim: string; status: Status }[],
+  agora = new Date(),
+): { inicio: Date; fim: Date }[] {
+  const ativos = ocupados
+    .filter((o) => !LIBERA_HORARIO.includes(o.status))
+    .map((o) => [new Date(o.inicio).getTime(), new Date(o.fim).getTime()])
+  const livres = []
+  for (let min = ABRE * 60; min + DURACAO_MIN <= FECHA * 60; min += DURACAO_MIN) {
+    const inicio = new Date(`${dia}T00:00`)
+    inicio.setMinutes(min)
+    const fim = new Date(inicio.getTime() + DURACAO_MIN * 60_000)
+    if (inicio <= agora) continue
+    if (ativos.some(([a, b]) => inicio.getTime() < b && a < fim.getTime())) continue
+    livres.push({ inicio, fim })
+  }
+  return livres
+}

@@ -4,6 +4,16 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { Login } from './Login'
 import { MENU, NOME_PAPEL, type Papel } from './menu'
+import { Agenda } from './telas/Agenda'
+import { Pacientes } from './telas/Pacientes'
+import { Agendar } from './telas/Agendar'
+
+// Telas prontas; as outras mostram só o título até a etapa delas.
+const TELAS: Record<string, React.ReactNode> = {
+  '/agenda': <Agenda />,
+  '/pacientes': <Pacientes />,
+  '/agendar': <Agendar />,
+}
 
 type Perfil = { nome: string; papel: Papel; aguardandoVinculo?: boolean }
 
@@ -68,7 +78,7 @@ export function App() {
         )}
         <Routes>
           {itens.map((i) => (
-            <Route key={i.caminho} path={i.caminho} element={<h1>{i.rotulo}</h1>} />
+            <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho] ?? <h1>{i.rotulo}</h1>} />
           ))}
           <Route path="*" element={<Navigate to={itens[0].caminho} replace />} />
         </Routes>

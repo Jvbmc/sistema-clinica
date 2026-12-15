@@ -41,8 +41,9 @@ test('select traz só as colunas pedidas', async () => {
 
 test('relações de um nível: objeto, e null quando não há triagem', async () => {
   const { data } = await from('agendamentos').select('id, pacientes(nome), triagens(risco, queixa)').order('inicio')
-  expect(data![0]).toEqual({ id: 'a1', pacientes: { nome: 'Maria Oliveira' }, triagens: { risco: 'amarelo', queixa: 'Febre' } })
-  expect(data![1]).toEqual({ id: 'a2', pacientes: { nome: 'João Silva' }, triagens: null })
+  const lista = data as Record<string, unknown>[]
+  expect(lista[0]).toEqual({ id: 'a1', pacientes: { nome: 'Maria Oliveira' }, triagens: { risco: 'amarelo', queixa: 'Febre' } })
+  expect(lista[1]).toEqual({ id: 'a2', pacientes: { nome: 'João Silva' }, triagens: null })
 })
 
 test('gte/lt em datas e order crescente e decrescente', async () => {

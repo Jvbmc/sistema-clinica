@@ -8,6 +8,8 @@ export type Gatilhos = {
   depois(tabela: string, op: Op, linha: Linha): void
 }
 type Resultado = { data: unknown; error: Erro | null }
+// O que o usuário atual pode ler (imita a RLS só onde as telas dependem dela).
+export type Visivel = (tabela: string, linha: Linha) => boolean
 
 // Relações de um nível que as telas pedem dentro do select.
 const RELACOES: Record<string, Record<string, { tabela: string; local: string; remota: string }>> = {
@@ -59,6 +61,7 @@ class Consulta implements PromiseLike<Resultado> {
     private tabela: string,
     private gatilhos: Gatilhos,
     private aoGravar: () => void,
+    private visivel: Visivel,
   ) {}
 
   select(colunas = '*') { this.colunas = colunas; return this }
@@ -94,7 +97,7 @@ class Consulta implements PromiseLike<Resultado> {
       alvo = r.linhas
       if (this.colunas === null) return { data: null, error: null }
     } else {
-      alvo = this.linhas().filter((l) => this.filtros.every((f) => f(l)))
+      alvo = this.linhas().filter((l) => this.visivel(this.tabela, l) && this.filtros.every((f) => f(l)))
     }
 
     for (const { col, asc } of [...this.ordens].reverse()) {
@@ -159,6 +162,6 @@ class Consulta implements PromiseLike<Resultado> {
   }
 }
 
-export function criarFrom(banco: Banco, gatilhos: Gatilhos, aoGravar: () => void) {
-  return (tabela: string) => new Consulta(banco, tabela, gatilhos, aoGravar)
+export function criarFrom(banco: Banco, gatilhos: Gatilhos, aoGravar: () => void, visivel: Visivel = () => true) {
+  return (tabela: string) => new Consulta(banco, tabela, gatilhos, aoGravar, visivel)
 }

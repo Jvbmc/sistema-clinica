@@ -140,3 +140,10 @@ main:focus { outline: none; }
 .barra { height: 12px; }
 .barra span { display: block; height: 100%; background: #257de0; border-radius: 0 4px 4px 0; min-width: 2px; }
 .login label.horario { display: inline-flex; }
+
+/* Simulação */
+.barra-simulacao { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fff6e0; border-bottom: 1px solid #f0c36d; }
+.barra-simulacao .papeis { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-right: auto; }
+.barra-simulacao .papeis button { background: #fff; color: #1c2430; border: 1px solid #b8c2cc; }
+.barra-simulacao .papeis button[aria-pressed='true'] { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+.cartao.simulacao h3 { margin-top: 0; }

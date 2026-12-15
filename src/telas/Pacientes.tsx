@@ -32,7 +32,6 @@ export function Pacientes() {
   return (
     <>
       <h1>Pacientes</h1>
-      <PedidosDeVinculo />
 
       <form className="linha" role="search" onSubmit={aoBuscar}>
         <label>
@@ -159,68 +158,5 @@ function FormularioPaciente({ paciente, fechar, aoSalvar }: {
         <button type="button" className="secundario" onClick={fechar}>Cancelar</button>
       </div>
     </form>
-  )
-}
-
-type Pedido = { usuario_id: string; criado_em: string; nomeConta: string; paciente: { nome: string; cpf: string } }
-
-function PedidosDeVinculo() {
-  const [pedidos, setPedidos] = useState<Pedido[]>([])
-  const [erro, setErro] = useState('')
-
-  async function carregar() {
-    const { data, error } = await supabase
-      .from('pedidos_vinculo')
-      .select('usuario_id, criado_em, pacientes(nome, cpf)')
-      .order('criado_em')
-    if (error) return setErro('Não foi possível carregar os pedidos de acesso.')
-    // pedidos_vinculo aponta para auth.users, então o nome da conta vem de perfis numa segunda consulta.
-    const ids = data.map((p) => p.usuario_id)
-    const { data: perfis } = ids.length ? await supabase.from('perfis').select('id, nome').in('id', ids) : { data: [] }
-    const nomes = new Map((perfis ?? []).map((p) => [p.id, p.nome]))
-    setPedidos(data.map((p) => ({
-      usuario_id: p.usuario_id,
-      criado_em: p.criado_em,
-      nomeConta: nomes.get(p.usuario_id) ?? '—',
-      paciente: p.pacientes as unknown as { nome: string; cpf: string },
-    })))
-  }
-
-  useEffect(() => {
-    carregar()
-  }, [])
-
-  async function aprovar(id: string) {
-    const { error } = await supabase.rpc('aprovar_vinculo', { p_usuario: id })
-    if (error) return setErro(mensagemDeErro(error, 'Não foi possível liberar o acesso.'))
-    carregar()
-  }
-
-  async function recusar(id: string) {
-    if (!confirm('Recusar este pedido? A conta continua sem acesso à ficha.')) return
-    const { error } = await supabase.from('pedidos_vinculo').delete().eq('usuario_id', id)
-    if (error) return setErro(mensagemDeErro(error, 'Não foi possível recusar o pedido.'))
-    carregar()
-  }
-
-  if (pedidos.length === 0 && !erro) return null
-  return (
-    <section className="cartao pendente" aria-labelledby="titulo-pedidos">
-      <h2 id="titulo-pedidos">Pedidos de acesso ao portal</h2>
-      <p>Estas contas informaram um CPF que já tem ficha. Libere só depois de conferir um documento com foto.</p>
-      {erro && <p role="alert" className="erro">{erro}</p>}
-      <ul className="pedidos">
-        {pedidos.map((p) => (
-          <li key={p.usuario_id}>
-            <span>
-              Conta <strong>{p.nomeConta}</strong> pede acesso à ficha de <strong>{p.paciente.nome}</strong> (CPF{' '}
-              {formatarCpf(p.paciente.cpf)}), em {new Date(p.criado_em).toLocaleDateString('pt-BR')}
-            </span>
-            <button onClick={() => aprovar(p.usuario_id)}>Documento conferido, liberar</button>
-            <button className="secundario" onClick={() => recusar(p.usuario_id)}>Recusar</button>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

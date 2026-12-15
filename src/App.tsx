@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
@@ -11,6 +11,10 @@ import { Triagem } from './telas/Triagem'
 import { Fila } from './telas/Fila'
 import { MeusAtendimentos, MeusExames, MinhasConsultas } from './telas/Portal'
 import { Auditoria, Indicadores, Usuarios } from './telas/Gestor'
+import { simulacaoAtiva } from './simulacao/estado'
+
+// Só quem entra na simulação baixa o código dela.
+const BarraSimulacao = lazy(() => import('./simulacao/BarraSimulacao'))
 
 const TELAS: Record<string, React.ReactNode> = {
   '/agenda': <Agenda />,
@@ -26,7 +30,7 @@ const TELAS: Record<string, React.ReactNode> = {
   '/auditoria': <Auditoria />,
 }
 
-type Perfil = { nome: string; papel: Papel; aguardandoVinculo?: boolean }
+type Perfil = { nome: string; papel: Papel }
 
 export function App() {
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined)
@@ -46,12 +50,7 @@ export function App() {
       .select('nome, papel')
       .eq('id', sessao.user.id)
       .maybeSingle()
-      .then(async ({ data }) => {
-        if (data?.papel !== 'paciente') return setPerfil(data)
-        // Paciente sem ficha visível = CPF já existia e a recepção ainda não confirmou a identidade.
-        const { data: ficha } = await supabase.from('pacientes').select('id').maybeSingle()
-        setPerfil({ ...data, aguardandoVinculo: !ficha })
-      })
+      .then(({ data }) => setPerfil(data))
   }, [sessao?.user.id])
 
   if (sessao === undefined) return <p className="carregando">Carregando…</p>
@@ -72,6 +71,11 @@ export function App() {
       <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); document.getElementById('conteudo')?.focus() }}>
         Pular para o conteúdo
       </a>
+      {simulacaoAtiva() && (
+        <Suspense fallback={null}>
+          <BarraSimulacao papel={perfil.papel} />
+        </Suspense>
+      )}
       <header>
         <strong>Clínica</strong>
         <nav aria-label="Principal">
@@ -85,12 +89,6 @@ export function App() {
         <button onClick={() => supabase.auth.signOut()}>Sair</button>
       </header>
       <main id="conteudo" tabIndex={-1}>
-        {perfil.aguardandoVinculo && (
-          <p className="pendente" role="status">
-            Seu CPF já tem ficha nesta clínica. Para proteger seus dados, a recepção confirma sua identidade antes de
-            liberar o acesso. Leve um documento com foto na próxima visita.
-          </p>
-        )}
         <Routes>
           {itens.map((i) => (
             <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho]} />

@@ -1,6 +1,6 @@
 import type { Papel } from '../menu'
 import type { Banco } from './banco'
-import { criarFrom } from './consulta'
+import { criarFrom, type Visivel } from './consulta'
 import { criarFuncoes } from './funcoes'
 import { criarGatilhos } from './regras'
 
@@ -25,8 +25,19 @@ export function avisarTrocaDePapel(): void {
 export function criarCliente(banco: Banco, papel: () => Papel, aoGravar: () => void, aoSair: () => void = () => {}) {
   const usuario = () => USUARIO_DO_PAPEL[papel()]
   sessaoAtual = () => ({ user: { id: usuario() } })
+
+  // Paciente só lê o que é dele, como nas políticas da RLS; a equipe lê tudo (o menu já limita as telas).
+  const visivel: Visivel = (tabela, l) => {
+    if (papel() !== 'paciente') return true
+    const meu = banco.pacientes.find((p) => p.usuario_id === usuario())?.id
+    if (tabela === 'pacientes') return l.id === meu
+    if (tabela === 'agendamentos' || tabela === 'exames') return l.paciente_id === meu
+    if (tabela === 'atendimentos') return l.paciente_id === meu && !!l.assinado_em
+    return tabela === 'perfis' || tabela === 'cid10'
+  }
+
   return {
-    from: criarFrom(banco, criarGatilhos(banco, usuario), aoGravar),
+    from: criarFrom(banco, criarGatilhos(banco, usuario), aoGravar, visivel),
     rpc: criarFuncoes(banco, usuario, aoGravar),
     auth: {
       getSession: async () => ({ data: { session: sessaoAtual() }, error: null }),

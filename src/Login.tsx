@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from './supabase'
 import { MENU, NOME_PAPEL, SENHA_DEMO, emailDemo, type Papel } from './menu'
-import { Cadastro } from './Cadastro'
+import { entrarNaSimulacao } from './simulacao/estado'
 
 export function Login() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const [criando, setCriando] = useState(false)
 
   async function entrar(email: string, senha: string) {
     setErro('')
@@ -22,8 +21,6 @@ export function Login() {
     e.preventDefault()
     entrar(email, senha)
   }
-
-  if (criando) return <Cadastro voltar={() => setCriando(false)} />
 
   return (
     <main className="login">
@@ -39,13 +36,15 @@ export function Login() {
         </label>
         {erro && <p role="alert" className="erro">{erro}</p>}
         <button type="submit" disabled={enviando}>Entrar</button>
-        <button type="button" className="link" onClick={() => setCriando(true)}>
-          Criar conta (paciente ou equipe)
-        </button>
       </form>
 
       <section aria-labelledby="demo">
         <h2 id="demo">Contas de demonstração</h2>
+        <div className="cartao simulacao">
+          <h3>Simulação</h3>
+          <p>Teste tudo à vontade: nada é salvo e ninguém mais vê.</p>
+          <button type="button" onClick={entrarNaSimulacao}>Entrar na simulação</button>
+        </div>
         <div className="demo">
           {(Object.keys(MENU) as Papel[]).map((papel) => (
             <button key={papel} type="button" disabled={enviando} onClick={() => entrar(emailDemo(papel), SENHA_DEMO)}>

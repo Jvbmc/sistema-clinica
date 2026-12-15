@@ -109,3 +109,27 @@ test('auth: sessão do papel atual e entrar com senha é recusado', async () => 
   expect((await cli.auth.getSession()).data.session?.user.id).toBe(MEDICO)
   expect((await cli.auth.signInWithPassword()).error).not.toBeNull()
 })
+
+test('médico e enfermagem vêm do usuário logado, como o default auth.uid() do banco', async () => {
+  papel = 'medico'
+  const ag = banco.agendamentos.find((a) => a.status === 'aguardando')!
+  const { data } = await cli.from('atendimentos').insert({ agendamento_id: ag.id, paciente_id: ag.paciente_id }).select('medico_id').single()
+  expect((data as Linha).medico_id).toBe(MEDICO)
+  papel = 'enfermagem'
+  const chegou = banco.agendamentos.find((a) => a.status === 'chegou')!
+  const t = await cli.from('triagens').insert({ agendamento_id: chegou.id, queixa: 'x', risco: 'azul' }).select('feita_por').single()
+  expect((t.data as Linha).feita_por).toBe('00000000-0000-0000-0000-000000000002')
+})
+
+test('paciente só enxerga o que é dele (as telas do portal contam com a RLS)', async () => {
+  papel = 'paciente'
+  const consultas = (await cli.from('agendamentos').select('paciente_id')).data as Linha[]
+  expect(consultas.length).toBeGreaterThan(0)
+  expect(consultas.every((c) => c.paciente_id === MARIA)).toBe(true)
+  expect(((await cli.from('pacientes').select('id')).data as Linha[]).map((p) => p.id)).toEqual([MARIA])
+  expect(((await cli.from('exames').select('paciente_id')).data as Linha[]).every((e) => e.paciente_id === MARIA)).toBe(true)
+  expect(((await cli.from('atendimentos').select('assinado_em, paciente_id')).data as Linha[]).every((a) => a.paciente_id === MARIA && a.assinado_em)).toBe(true)
+  expect((await cli.from('triagens').select('id')).data).toEqual([])
+  papel = 'recepcao'
+  expect(((await cli.from('agendamentos').select('id')).data as Linha[]).length).toBe(banco.agendamentos.length)
+})

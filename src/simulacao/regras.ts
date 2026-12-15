@@ -13,6 +13,12 @@ export function criarGatilhos(banco: Banco, usuario: () => string): Gatilhos {
 
   return {
     antes(tabela, op, nova, antiga) {
+      // default auth.uid() das colunas de autoria
+      if (op === 'insert' && nova) {
+        if (tabela === 'atendimentos') nova.medico_id ??= usuario()
+        if (tabela === 'triagens') nova.feita_por ??= usuario()
+      }
+
       if (tabela === 'pacientes' && nova) {
         if (!cpfValido(String(nova.cpf ?? ''))) return e('23514', 'CPF inválido.')
         if (nova.cns && !cnsValido(String(nova.cns))) return e('23514', 'CNS inválido.')

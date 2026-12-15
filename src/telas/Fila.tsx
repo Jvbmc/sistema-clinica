@@ -8,7 +8,7 @@ import { Prontuario } from './Prontuario'
 export type ItemFila = {
   id: string
   inicio: string
-  status: 'aguardando' | 'em_atendimento'
+  status: 'aguardando' | 'em_atendimento' | 'concluido'
   chegada_em: string
   paciente_id: string
   pacientes: { nome: string; nascimento: string }
@@ -18,6 +18,7 @@ export type ItemFila = {
 export function Fila() {
   const [eu, setEu] = useState<string | null>(null)
   const [fila, setFila] = useState<ItemFila[] | null>(null)
+  const [atendidos, setAtendidos] = useState<ItemFila[]>([])
   const [atual, setAtual] = useState<ItemFila | null>(null)
   const [erro, setErro] = useState('')
 
@@ -32,7 +33,7 @@ export function Fila() {
       .from('agendamentos')
       .select('id, inicio, status, chegada_em, paciente_id, pacientes(nome, nascimento), triagens(risco, queixa)')
       .eq('profissional_id', eu)
-      .in('status', ['aguardando', 'em_atendimento'])
+      .in('status', ['aguardando', 'em_atendimento', 'concluido'])
       .gte('inicio', de)
       .lt('inicio', ate)
     if (error) return setErro('Não foi possível carregar a fila.')
@@ -41,7 +42,9 @@ export function Fila() {
       ...resto,
       triagem: Array.isArray(triagens) ? (triagens[0] ?? null) : triagens,
     }))
-    setFila(ordenarFila(itens as unknown as ItemFila[]))
+    const todos = itens as unknown as ItemFila[]
+    setFila(ordenarFila(todos.filter((i) => i.status !== 'concluido')))
+    setAtendidos(todos.filter((i) => i.status === 'concluido').sort((a, b) => a.inicio.localeCompare(b.inicio)))
   }
 
   useEffect(() => {
@@ -94,6 +97,20 @@ export function Fila() {
           {fila?.length === 0 && <tr><td colSpan={6}>Ninguém aguardando atendimento.</td></tr>}
         </tbody>
       </table>
+
+      {atendidos.length > 0 && (
+        <section aria-labelledby="atendidos">
+          <h2 id="atendidos">Atendidos hoje</h2>
+          <ul className="resultados">
+            {atendidos.map((i) => (
+              <li key={i.id} className="linha">
+                <span>{hora(i.inicio)} · {i.pacientes.nome}</span>
+                <button className="secundario" onClick={() => setAtual(i)}>Abrir prontuário</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   )
 }

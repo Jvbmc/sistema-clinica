@@ -90,6 +90,7 @@ export function Prontuario({ item, eu, voltar }: { item: ItemFila; eu: string; v
   const p = dados.paciente
   const triagemHoje = dados.triagens.find((t) => t.agendamento_id === item.id)
   const rascunho = dados.atendimentos.find((a) => a.agendamento_id === item.id && !a.assinado_em && a.medico_id === eu)
+  const jaAssinado = dados.atendimentos.some((a) => a.agendamento_id === item.id && a.assinado_em && !a.adendo_de)
   const principais = dados.atendimentos.filter((a) => !a.adendo_de && a.id !== rascunho?.id)
   const adendos = (id: string) => dados.atendimentos.filter((a) => a.adendo_de === id).sort((a, b) => a.criado_em.localeCompare(b.criado_em))
 
@@ -165,12 +166,16 @@ export function Prontuario({ item, eu, voltar }: { item: ItemFila; eu: string; v
         <p className="aviso">Paciente sem triagem registrada hoje.</p>
       )}
 
+      {jaAssinado ? (
+        <p className="aviso">Atendimento de hoje já assinado. Para corrigir, use <em>Adicionar adendo</em> no histórico.</p>
+      ) : (
       <FormularioAtendimento
         titulo="Atendimento de hoje"
         inicial={rascunho}
         base={{ paciente_id: p.id, agendamento_id: item.id }}
         aoSalvar={(a) => (a.assinado_em ? voltar() : guardar(a))}
       />
+      )}
 
       <div className="prontuario">
         <section aria-labelledby="hist">

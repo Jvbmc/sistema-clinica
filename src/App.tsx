@@ -10,8 +10,8 @@ import { Agendar } from './telas/Agendar'
 import { Triagem } from './telas/Triagem'
 import { Fila } from './telas/Fila'
 import { MeusAtendimentos, MeusExames, MinhasConsultas } from './telas/Portal'
+import { Auditoria, Indicadores, Usuarios } from './telas/Gestor'
 
-// Telas prontas; as outras mostram só o título até a etapa delas.
 const TELAS: Record<string, React.ReactNode> = {
   '/agenda': <Agenda />,
   '/pacientes': <Pacientes />,
@@ -21,6 +21,9 @@ const TELAS: Record<string, React.ReactNode> = {
   '/consultas': <MinhasConsultas />,
   '/exames': <MeusExames />,
   '/atendimentos': <MeusAtendimentos />,
+  '/indicadores': <Indicadores />,
+  '/usuarios': <Usuarios />,
+  '/auditoria': <Auditoria />,
 }
 
 type Perfil = { nome: string; papel: Papel; aguardandoVinculo?: boolean }
@@ -65,6 +68,10 @@ export function App() {
   const itens = MENU[perfil.papel]
   return (
     <HashRouter>
+      {/* HashRouter leria "#conteudo" como rota: o foco vai direto para o main */}
+      <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); document.getElementById('conteudo')?.focus() }}>
+        Pular para o conteúdo
+      </a>
       <header>
         <strong>Clínica</strong>
         <nav aria-label="Principal">
@@ -77,7 +84,7 @@ export function App() {
         </span>
         <button onClick={() => supabase.auth.signOut()}>Sair</button>
       </header>
-      <main>
+      <main id="conteudo" tabIndex={-1}>
         {perfil.aguardandoVinculo && (
           <p className="pendente" role="status">
             Seu CPF já tem ficha nesta clínica. Para proteger seus dados, a recepção confirma sua identidade antes de
@@ -86,7 +93,7 @@ export function App() {
         )}
         <Routes>
           {itens.map((i) => (
-            <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho] ?? <h1>{i.rotulo}</h1>} />
+            <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho]} />
           ))}
           <Route path="*" element={<Navigate to={itens[0].caminho} replace />} />
         </Routes>

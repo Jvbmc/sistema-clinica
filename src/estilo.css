@@ -57,7 +57,7 @@ a.botao { padding: 0.5rem 1rem; border-radius: 6px; background: var(--primaria);
 table { width: 100%; border-collapse: collapse; background: #fff; margin: 0.5rem 0 1.5rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e6eaef; }
 td.acoes { display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap; }
-tr.apagado td { color: #7a8594; }
+tr.apagado td { color: #556070; }
 .vazio { color: #556070; }
 .pedidos { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
 .pedidos li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -124,3 +124,19 @@ textarea { font: inherit; padding: 0.45rem; border: 1px solid #b8c2cc; border-ra
   table { font-size: 0.9rem; }
   th, td { padding: 0.4rem; }
 }
+
+/* Etapa 5: gestor e acessibilidade */
+.pular { position: absolute; left: 0.5rem; top: -3rem; background: #1c2430; color: #fff; padding: 0.5rem 1rem; border-radius: 6px; z-index: 10; }
+.pular:focus { top: 0.5rem; }
+main:focus { outline: none; }
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.numeros .cartao { display: grid; gap: 0.2rem; margin: 0; }
+.numeros span { color: #556070; }
+.numeros strong { font-size: 2rem; }
+.numeros small { color: #556070; }
+.grafico h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.barras { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.barras li { display: grid; grid-template-columns: 9rem 1fr 6rem; align-items: center; gap: 0.5rem; }
+.barra { height: 12px; }
+.barra span { display: block; height: 100%; background: #257de0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.login label.horario { display: inline-flex; }

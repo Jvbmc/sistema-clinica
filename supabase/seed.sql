@@ -22,13 +22,15 @@ insert into auth.identities (id, user_id, provider_id, identity_data, provider, 
 select gen_random_uuid(), id, id::text, jsonb_build_object('sub', id::text, 'email', email), 'email', now(), now(), now()
 from auth.users where email like '%@demo.clinica';
 
-insert into perfis (id, nome, papel, registro_profissional) values
-  ('00000000-0000-0000-0000-000000000001', 'Rita Souza', 'recepcao', null),
+-- demo = true: senhas públicas, então essas contas não alteram papéis nem podem ser alteradas
+insert into perfis (id, nome, papel, registro_profissional, demo) select *, true from (values
+  ('00000000-0000-0000-0000-000000000001'::uuid, 'Rita Souza', 'recepcao'::papel, null::text),
   ('00000000-0000-0000-0000-000000000002', 'Enf. Paulo Lima', 'enfermagem', 'COREN-SP 123456'),
   ('00000000-0000-0000-0000-000000000003', 'Dr. André Costa', 'medico', 'CRM-SP 654321'),
   ('00000000-0000-0000-0000-000000000004', 'Maria Oliveira', 'paciente', null),
   ('00000000-0000-0000-0000-000000000005', 'Carla Mendes', 'gestor', null),
-  ('00000000-0000-0000-0000-000000000006', 'Dra. Beatriz Rocha', 'medico', 'CRM-SP 112233');
+  ('00000000-0000-0000-0000-000000000006', 'Dra. Beatriz Rocha', 'medico', 'CRM-SP 112233')
+) as v;
 
 -- Pacientes --------------------------------------------------------------
 insert into pacientes (id, nome, cpf, nascimento, sexo, telefone, email, usuario_id) values

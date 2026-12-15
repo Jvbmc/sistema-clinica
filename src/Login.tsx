@@ -40,7 +40,7 @@ export function Login() {
         {erro && <p role="alert" className="erro">{erro}</p>}
         <button type="submit" disabled={enviando}>Entrar</button>
         <button type="button" className="link" onClick={() => setCriando(true)}>
-          Sou paciente e quero criar minha conta
+          Criar conta (paciente ou equipe)
         </button>
       </form>
 

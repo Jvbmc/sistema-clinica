@@ -44,5 +44,6 @@ export function mensagemDeErro(e: { code?: string } | null, padrao = 'Não foi p
   if (e?.code === '23505') return 'Já existe um cadastro com esse CPF ou CNS.'
   if (e?.code === '23P01') return 'Esse horário acabou de ser ocupado. Escolha outro.'
   if (e?.code === '42501') return 'Seu papel não permite essa ação.'
+  if (e?.code === '23514') return 'Algum valor está fora da faixa possível. Confira os números.'
   return padrao
 }

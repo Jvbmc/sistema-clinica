@@ -74,3 +74,16 @@ tr.apagado td { color: #7a8594; }
 .status-concluido { background: #dff3e4; color: #1d5e2f; }
 .status-faltou { background: #fde2e1; color: #8a1c17; }
 .status-cancelado { background: #eceef1; color: #4b5563; }
+
+/* Etapa 2 */
+.triagem { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+.triagem .largo { grid-column: 1 / -1; }
+textarea { font: inherit; padding: 0.45rem; border: 1px solid #b8c2cc; border-radius: 6px; }
+.riscos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opcao-risco { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.7rem; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
+.opcao-risco.escolhido { border-color: #1c2430; font-weight: 600; }
+.risco-vermelho { background: #fde2e1; color: #8a1c17; }
+.risco-amarelo { background: #fff1cc; color: #6b4e00; }
+.risco-verde { background: #dff3e4; color: #1d5e2f; }
+.risco-azul { background: #e3ecfb; color: #1f4690; }
+.cartao.risco-vermelho, .cartao.risco-amarelo, .cartao.risco-verde, .cartao.risco-azul { border: 0; margin: 0; }

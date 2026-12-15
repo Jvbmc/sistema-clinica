@@ -93,7 +93,6 @@ export function criarFuncoes(banco: Banco, usuario: () => string, aoGravar: () =
       )
     },
 
-    contas_sem_papel: () => ok([]),
   }
 
   return async (nome: string, args: Record<string, unknown> = {}): Promise<Resultado> => {

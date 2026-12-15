@@ -104,10 +104,9 @@ test('função desconhecida é erro explícito', async () => {
   expect((await cli.rpc('nao_existe')).error?.code).toBe('PGRST202')
 })
 
-test('auth: sessão do papel atual e entrar com senha é recusado', async () => {
+test('auth: sessão do papel atual', async () => {
   papel = 'medico'
   expect((await cli.auth.getSession()).data.session?.user.id).toBe(MEDICO)
-  expect((await cli.auth.signInWithPassword()).error).not.toBeNull()
 })
 
 test('médico e enfermagem vêm do usuário logado, como o default auth.uid() do banco', async () => {

@@ -159,30 +159,23 @@ function GraficoDias({ pontos }: { pontos: { dia: string; atendimentos: number }
   )
 }
 
-type Perfil = { id: string; nome: string; papel: Papel; registro_profissional: string | null; demo: boolean }
-type Conta = { id: string; email: string; nome: string | null; criado_em: string }
+type Perfil = { id: string; nome: string; papel: Papel; registro_profissional: string | null }
 const PAPEIS_EQUIPE: Papel[] = ['recepcao', 'enfermagem', 'medico', 'gestor']
 
 export function Usuarios() {
   const [eu, setEu] = useState<string | null>(null)
   const [perfis, setPerfis] = useState<Perfil[] | null>(null)
-  const [contas, setContas] = useState<Conta[]>([])
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState('')
 
   async function carregar() {
     const { data: s } = await supabase.auth.getSession()
     setEu(s.session?.user.id ?? null)
-    const { data, error } = await supabase.from('perfis').select('id, nome, papel, registro_profissional, demo').neq('papel', 'paciente').order('nome')
+    const { data, error } = await supabase.from('perfis').select('id, nome, papel, registro_profissional').neq('papel', 'paciente').order('nome')
     if (error) return setErro('Não foi possível carregar os usuários.')
     setPerfis(data as Perfil[])
-    if (data.find((p) => p.id === s.session?.user.id)?.demo) return // o banco recusaria; nem pergunta
-    const r = await supabase.rpc('contas_sem_papel')
-    setContas(r.error ? [] : (r.data as Conta[]))
   }
   useEffect(() => { carregar() }, [])
-
-  const souDemo = perfis?.find((p) => p.id === eu)?.demo ?? false
 
   async function salvar(id: string, campos: Partial<Perfil>) {
     setErro('')
@@ -194,64 +187,11 @@ export function Usuarios() {
     carregar()
   }
 
-  async function darPapel(e: React.FormEvent<HTMLFormElement>, conta: Conta) {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    setErro('')
-    setOk('')
-    const { error } = await supabase.from('perfis').insert({
-      id: conta.id,
-      nome: conta.nome || conta.email,
-      papel: f.get('papel'),
-      registro_profissional: (f.get('registro') as string) || null,
-    })
-    if (error) return setErro(mensagemDeErro(error, 'Não foi possível liberar o acesso.'))
-    setOk(`Acesso liberado para ${conta.nome || conta.email}.`)
-    carregar()
-  }
-
   return (
     <>
       <h1>Usuários e papéis</h1>
-      {souDemo && (
-        <p className="pendente" role="status">
-          Você está na conta de demonstração do gestor: pode ver a equipe, mas não alterar papéis nem liberar contas.
-          Na clínica de verdade, o gestor faz isso por esta tela.
-        </p>
-      )}
       {erro && <p role="alert" className="erro">{erro}</p>}
       {ok && <p role="status">{ok}</p>}
-
-      {!souDemo && (
-        <section>
-          <h2>Contas aguardando papel</h2>
-          {contas.length === 0 ? (
-            <p className="vazio">Nenhuma conta da equipe aguardando liberação.</p>
-          ) : (
-            <ul className="pedidos">
-              {contas.map((c) => (
-                <li key={c.id}>
-                  <form className="linha" onSubmit={(e) => darPapel(e, c)}>
-                    <span>{c.nome || '(sem nome)'} · {c.email} · criada em {new Date(c.criado_em).toLocaleDateString('pt-BR')}</span>
-                    <label>
-                      Papel
-                      <select name="papel" required defaultValue="">
-                        <option value="" disabled>Selecione</option>
-                        {PAPEIS_EQUIPE.map((p) => <option key={p} value={p}>{NOME_PAPEL[p]}</option>)}
-                      </select>
-                    </label>
-                    <label>
-                      Registro (CRM/COREN)
-                      <input name="registro" />
-                    </label>
-                    <button type="submit">Liberar acesso</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
 
       <section>
         <h2>Equipe</h2>
@@ -260,10 +200,10 @@ export function Usuarios() {
             <thead><tr><th>Nome</th><th>Papel</th><th>Registro</th></tr></thead>
             <tbody>
               {perfis.map((p) => {
-                const travado = souDemo || p.demo || p.id === eu
+                const travado = p.id === eu
                 return (
                   <tr key={p.id}>
-                    <td>{p.nome}{p.demo && <span className="aviso"> (demonstração)</span>}{p.id === eu && <span className="aviso"> (você)</span>}</td>
+                    <td>{p.nome}{p.id === eu && <span className="aviso"> (você)</span>}</td>
                     <td>
                       {travado ? NOME_PAPEL[p.papel] : (
                         <select aria-label={`Papel de ${p.nome}`} value={p.papel} onChange={(e) => salvar(p.id, { papel: e.target.value as Papel })}>

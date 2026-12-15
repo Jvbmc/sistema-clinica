@@ -41,11 +41,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # URL e chave anon do Supabase são públicas por natureza; ficam em variáveis do repositório.
       - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

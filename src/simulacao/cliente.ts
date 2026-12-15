@@ -22,7 +22,7 @@ export function avisarTrocaDePapel(): void {
   for (const o of ouvintes) o('SIGNED_IN', sessaoAtual())
 }
 
-export function criarCliente(banco: Banco, papel: () => Papel, aoGravar: () => void, aoSair: () => void = () => {}) {
+export function criarCliente(banco: Banco, papel: () => Papel, aoGravar: () => void) {
   const usuario = () => USUARIO_DO_PAPEL[papel()]
   sessaoAtual = () => ({ user: { id: usuario() } })
 
@@ -45,8 +45,6 @@ export function criarCliente(banco: Banco, papel: () => Papel, aoGravar: () => v
         ouvintes.add(cb)
         return { data: { subscription: { unsubscribe: () => ouvintes.delete(cb) } } }
       },
-      signInWithPassword: async () => ({ data: null, error: { code: 'simulacao', message: 'Use os botões de papel da simulação.' } }),
-      signOut: async () => { aoSair(); return { error: null } },
     },
   }
 }

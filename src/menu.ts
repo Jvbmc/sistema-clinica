@@ -31,5 +31,3 @@ export const MENU: Record<Papel, ItemMenu[]> = {
   ],
 }
 
-export const SENHA_DEMO = 'demo1234'
-export const emailDemo = (papel: Papel) => `${papel}@demo.clinica`

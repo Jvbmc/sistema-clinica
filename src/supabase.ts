@@ -1,7 +1,6 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { simulacaoAtiva } from './simulacao/estado'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { cliente } from './simulacao'
 
-// Na simulação, as telas falam com uma imitação em memória (carregada à parte); nada vai ao servidor.
-export const supabase: SupabaseClient = simulacaoAtiva()
-  ? ((await import('./simulacao')).cliente as unknown as SupabaseClient)
-  : createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
+// O site é só a simulação: as telas falam com uma imitação em memória do cliente do Supabase,
+// com as mesmas chamadas do backend real (em supabase/). Nada vai ao servidor.
+export const supabase = cliente as unknown as SupabaseClient

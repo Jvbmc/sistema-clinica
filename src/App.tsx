@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import { Login } from './Login'
 import { MENU, NOME_PAPEL, type Papel } from './menu'
 import { Agenda } from './telas/Agenda'
 import { Pacientes } from './telas/Pacientes'
@@ -11,10 +10,7 @@ import { Triagem } from './telas/Triagem'
 import { Fila } from './telas/Fila'
 import { MeusAtendimentos, MeusExames, MinhasConsultas } from './telas/Portal'
 import { Auditoria, Indicadores, Usuarios } from './telas/Gestor'
-import { simulacaoAtiva } from './simulacao/estado'
-
-// Só quem entra na simulação baixa o código dela.
-const BarraSimulacao = lazy(() => import('./simulacao/BarraSimulacao'))
+import BarraSimulacao from './simulacao/BarraSimulacao'
 
 const TELAS: Record<string, React.ReactNode> = {
   '/agenda': <Agenda />,
@@ -53,16 +49,7 @@ export function App() {
       .then(({ data }) => setPerfil(data))
   }, [sessao?.user.id])
 
-  if (sessao === undefined) return <p className="carregando">Carregando…</p>
-  if (!sessao) return <Login />
-  if (perfil === undefined) return <p className="carregando">Carregando…</p>
-  if (!perfil)
-    return (
-      <main className="login">
-        <p role="alert">Esta conta ainda não tem um papel. Peça ao gestor para liberar o acesso.</p>
-        <button onClick={() => supabase.auth.signOut()}>Sair</button>
-      </main>
-    )
+  if (!sessao || !perfil) return <p className="carregando">Carregando…</p>
 
   const itens = MENU[perfil.papel]
   return (
@@ -71,11 +58,7 @@ export function App() {
       <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); document.getElementById('conteudo')?.focus() }}>
         Pular para o conteúdo
       </a>
-      {simulacaoAtiva() && (
-        <Suspense fallback={null}>
-          <BarraSimulacao papel={perfil.papel} />
-        </Suspense>
-      )}
+      <BarraSimulacao papel={perfil.papel} />
       <header>
         <strong>Clínica</strong>
         <nav aria-label="Principal">
@@ -86,7 +69,6 @@ export function App() {
         <span className="usuario">
           {perfil.nome} · {NOME_PAPEL[perfil.papel]}
         </span>
-        <button onClick={() => supabase.auth.signOut()}>Sair</button>
       </header>
       <main id="conteudo" tabIndex={-1}>
         <Routes>

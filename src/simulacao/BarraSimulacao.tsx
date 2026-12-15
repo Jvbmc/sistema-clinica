@@ -1,6 +1,5 @@
 import { MENU, NOME_PAPEL, type Papel } from '../menu'
 import { recomecar, trocarPapel } from '.'
-import { sairDaSimulacao } from './estado'
 
 export default function BarraSimulacao({ papel }: { papel: Papel }) {
   return (
@@ -16,7 +15,6 @@ export default function BarraSimulacao({ papel }: { papel: Papel }) {
       <button type="button" className="secundario" onClick={() => confirm('Apagar tudo o que você fez e começar de novo?') && recomecar()}>
         Recomeçar
       </button>
-      <button type="button" className="secundario" onClick={sairDaSimulacao}>Sair da simulação</button>
     </div>
   )
 }

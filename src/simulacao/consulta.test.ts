@@ -113,3 +113,9 @@ test('gravarBanco e lerBanco ida e volta pelo sessionStorage', () => {
   expect(lerBanco()).toEqual(banco)
   vi.unstubAllGlobals()
 })
+
+test('like diferencia maiúsculas (busca por CPF usa like)', async () => {
+  banco.pacientes[0].cpf = '68666868813'
+  expect((await from('pacientes').select('id').like('cpf', '686%')).data).toEqual([{ id: 'p1' }])
+  expect((await from('pacientes').select('id').like('nome', '%MAR%')).data).toEqual([])
+})

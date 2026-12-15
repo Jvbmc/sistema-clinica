@@ -132,3 +132,11 @@ test('paciente só enxerga o que é dele (as telas do portal contam com a RLS)',
   papel = 'recepcao'
   expect(((await cli.from('agendamentos').select('id')).data as Linha[]).length).toBe(banco.agendamentos.length)
 })
+
+test('papel dos usuários fictícios não muda (a barra depende deles); registro pode', async () => {
+  papel = 'gestor'
+  const r = await cli.from('perfis').update({ papel: 'recepcao' }).eq('id', MEDICO).select('id')
+  expect(r.error?.code).toBe('42501')
+  expect(banco.perfis.find((p) => p.id === MEDICO)!.papel).toBe('medico')
+  expect((await cli.from('perfis').update({ registro_profissional: 'CRM-SP 1' }).eq('id', MEDICO)).error).toBeNull()
+})

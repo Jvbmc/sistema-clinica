@@ -160,7 +160,6 @@ function GraficoDias({ pontos }: { pontos: { dia: string; atendimentos: number }
 }
 
 type Perfil = { id: string; nome: string; papel: Papel; registro_profissional: string | null }
-const PAPEIS_EQUIPE: Papel[] = ['recepcao', 'enfermagem', 'medico', 'gestor']
 
 export function Usuarios() {
   const [eu, setEu] = useState<string | null>(null)
@@ -205,11 +204,7 @@ export function Usuarios() {
                   <tr key={p.id}>
                     <td>{p.nome}{p.id === eu && <span className="aviso"> (você)</span>}</td>
                     <td>
-                      {travado ? NOME_PAPEL[p.papel] : (
-                        <select aria-label={`Papel de ${p.nome}`} value={p.papel} onChange={(e) => salvar(p.id, { papel: e.target.value as Papel })}>
-                          {PAPEIS_EQUIPE.map((x) => <option key={x} value={x}>{NOME_PAPEL[x]}</option>)}
-                        </select>
-                      )}
+                      {NOME_PAPEL[p.papel]}
                     </td>
                     <td>
                       {travado ? (p.registro_profissional ?? '—') : (

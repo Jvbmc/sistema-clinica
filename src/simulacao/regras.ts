@@ -3,6 +3,7 @@ import { cnsValido } from '../cns'
 import { LIBERA_HORARIO, type Status } from '../agenda'
 import type { Banco, Linha } from './banco'
 import type { Erro, Gatilhos } from './consulta'
+import { USUARIOS_FICTICIOS } from './dados'
 
 // Espelho dos checks e triggers do banco real (migrações em supabase/migrations).
 const AUDITADAS = ['perfis', 'pacientes', 'agendamentos', 'triagens', 'atendimentos', 'exames']
@@ -18,6 +19,11 @@ export function criarGatilhos(banco: Banco, usuario: () => string): Gatilhos {
         if (tabela === 'atendimentos') nova.medico_id ??= usuario()
         if (tabela === 'triagens') nova.feita_por ??= usuario()
       }
+
+      // a barra de papéis depende do papel de cada usuário fictício
+      if (tabela === 'perfis' && antiga && USUARIOS_FICTICIOS.includes(String(antiga.id)) &&
+          (op === 'delete' || nova?.papel !== antiga.papel))
+        return e('42501', 'Na simulação, o papel de cada pessoa fica fixo.')
 
       if (tabela === 'pacientes' && nova) {
         if (!cpfValido(String(nova.cpf ?? ''))) return e('23514', 'CPF inválido.')

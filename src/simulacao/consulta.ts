@@ -73,8 +73,10 @@ class Consulta implements PromiseLike<Resultado> {
   in(c: string, vs: unknown[]) { this.filtros.push((l) => vs.includes(l[c])); return this }
   gte(c: string, v: string | number) { this.filtros.push((l) => l[c] != null && (l[c] as string) >= v); return this }
   lt(c: string, v: string | number) { this.filtros.push((l) => l[c] != null && (l[c] as string) < v); return this }
-  ilike(c: string, padrao: string) {
-    const re = new RegExp('^' + padrao.split('%').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i')
+  like(c: string, padrao: string) { return this.padrao(c, padrao, '') }
+  ilike(c: string, padrao: string) { return this.padrao(c, padrao, 'i') }
+  private padrao(c: string, padrao: string, flags: string) {
+    const re = new RegExp('^' + padrao.split('%').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', flags)
     this.filtros.push((l) => re.test(String(l[c] ?? '')))
     return this
   }

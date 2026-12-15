@@ -9,6 +9,7 @@ import { Pacientes } from './telas/Pacientes'
 import { Agendar } from './telas/Agendar'
 import { Triagem } from './telas/Triagem'
 import { Fila } from './telas/Fila'
+import { MeusAtendimentos, MeusExames, MinhasConsultas } from './telas/Portal'
 
 // Telas prontas; as outras mostram só o título até a etapa delas.
 const TELAS: Record<string, React.ReactNode> = {
@@ -17,6 +18,9 @@ const TELAS: Record<string, React.ReactNode> = {
   '/agendar': <Agendar />,
   '/triagem': <Triagem />,
   '/fila': <Fila />,
+  '/consultas': <MinhasConsultas />,
+  '/exames': <MeusExames />,
+  '/atendimentos': <MeusAtendimentos />,
 }
 
 type Perfil = { nome: string; papel: Papel; aguardandoVinculo?: boolean }

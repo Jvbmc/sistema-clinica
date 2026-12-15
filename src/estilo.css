@@ -110,3 +110,17 @@ textarea { font: inherit; padding: 0.45rem; border: 1px solid #b8c2cc; border-ra
 .dica { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: #1c2430; color: #fff; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.8rem; pointer-events: none; white-space: nowrap; }
 .grafico details { margin-top: 0.4rem; font-size: 0.85rem; }
 .grafico table { margin: 0.4rem 0 0; }
+
+/* Etapa 4 */
+.cartoes { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.cartoes .cartao { margin: 0; }
+.cartoes .cartao p { margin: 0.2rem 0; }
+.graficos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+@media (max-width: 600px) {
+  header { gap: 0.5rem; }
+  header nav { order: 3; flex-basis: 100%; }
+  header nav a { padding: 0.35rem 0.6rem; }
+  main { padding: 0.75rem; }
+  table { font-size: 0.9rem; }
+  th, td { padding: 0.4rem; }
+}

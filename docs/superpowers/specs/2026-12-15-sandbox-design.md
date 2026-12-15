@@ -103,3 +103,19 @@ Decidido com o dono: A; "Criar conta" sai; a simulação entra como uma das opç
 - A forma interna da imitação de consultas, sem cobrir mais do que as telas usam.
 - Os nomes e valores dos dados fictícios, reaproveitando o seed.
 - Os textos exatos da barra e do cartão, curtos e sem termos técnicos.
+
+## Revisão (mesmo dia): a simulação é a única entrada
+
+Decidido com o dono depois de ver a primeira versão:
+
+- **Sem login, sem cadastro, sem contas de demonstração no site.** O site abre direto na simulação, na Recepção. Por enquanto a abertura é direta; a página inicial com tutorial vem na parte 3 e terá prints das telas e uma apresentação do backend.
+- **O backend fica no repositório, sem uso pelo site.** Migrações, seed, pgTAP e CI continuam como referência técnica de como o sistema funciona de verdade (RLS, auditoria, assinatura).
+- **Consequências no site:**
+  - `src/supabase.ts` exporta sempre a imitação. Sem `import()` dinâmico nem marca `simulacao` no `sessionStorage`; continuam só o banco e o papel.
+  - A biblioteca `@supabase/supabase-js` sai das dependências do site, e o tipo `Session` passa a ser local.
+  - O CLI do Supabase continua como devDependency para os testes do banco.
+  - O build não precisa mais de `VITE_SUPABASE_*`; o CI deixa de passá-las.
+  - Saem: `Login.tsx`, `SENHA_DEMO`, `emailDemo`, a tela "conta sem papel", o botão "Sair" do cabeçalho, "Sair da simulação" da barra, a seção "Contas aguardando papel" e o aviso de "conta de demonstração" na tela Usuários.
+  - Fica: a barra com os 5 papéis e "Recomeçar".
+- **README:** curto por ora. Diz que o site é uma simulação, que nada é salvo, e que o backend está em `supabase/` com seus testes. A reescrita completa vem com a parte 3.
+- **Fora do repositório (pedir aprovação):** publicar, e pausar o projeto `sistema-clinica` no Supabase, que fica sem uso pelo site.

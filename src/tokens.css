@@ -17,3 +17,28 @@ body { margin: 0; }
 svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
 :focus-visible { outline: 3px solid #b5770c; outline-offset: 3px; border-radius: 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pular { position: absolute; left: 12px; top: -4rem; background: var(--verde-escuro); color: #fff; padding: 12px 18px; border-radius: var(--r-ctl); z-index: 20; }
+.pular:focus { top: 12px; }
+h1 { font-size: 34px; line-height: 1.15; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; line-height: 1.25; margin: 0 0 12px; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+.fraco { color: var(--suave); font-size: 17px; }
+
+/* ---------- botões ---------- */
+button, .botao { font: inherit; }
+.btn { font-weight: 700; border: 0; border-radius: var(--r-ctl); padding: 14px 24px; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none;
+  background: var(--verde); color: #fff; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+.btn:active { transform: scale(.97); }
+.btn.sec { background: transparent; color: var(--verde-escuro); box-shadow: inset 0 0 0 2px var(--verde); }
+.btn.texto { background: transparent; color: var(--verde-escuro); padding-inline: 12px; }
+.btn.perigo { background: var(--perigo); }
+.btn.pequeno { min-height: 44px; padding: 8px 14px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--verde-escuro); }
+  .btn.perigo:hover { background: #7d2214; }
+  .btn.sec:hover, .btn.texto:hover { background: var(--verde-claro); }
+}
+.reduzir .btn:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }

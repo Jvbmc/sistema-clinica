@@ -11,11 +11,101 @@
     <meta property="og:description" content="Recepção, triagem, prontuário, portal do paciente e gestão. Experimente no navegador, sem conta." />
     <meta property="og:url" content="https://jvbmc.github.io/sistema-clinica/" />
     <meta property="og:image" content="https://jvbmc.github.io/sistema-clinica/midia/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icone.svg" type="image/svg+xml" />
     <script type="module" src="/src/landing.ts"></script>
   </head>
   <body>
-    <main id="conteudo"><h1>Clínica Bem-Estar</h1><p><a href="app.html#/agenda">Entrar na simulação</a></p></main>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo-lp">
+      <span class="marca"><img src="/icone.svg" alt="" width="28" height="28" /> Clínica Bem-Estar</span>
+      <a class="fraco" href="https://github.com/Jvbmc/sistema-clinica">GitHub</a>
+    </header>
+
+    <main id="conteudo">
+      <section class="abertura">
+        <div>
+          <p class="selo">Projeto de portfólio</p>
+          <h1>Um sistema completo para uma clínica pequena, da recepção ao prontuário.</h1>
+          <p class="lead">Agenda, triagem com classificação de risco, prontuário com assinatura, portal do paciente e
+            indicadores do gestor. Tudo funciona no seu navegador, sem criar conta.</p>
+          <p class="botoes">
+            <a class="btn" href="app.html#/agenda">Entrar na simulação</a>
+            <a class="btn sec" href="https://github.com/Jvbmc/sistema-clinica">Ver o código</a>
+          </p>
+        </div>
+        <img class="print grande" src="/midia/agenda.png" width="1280" height="800"
+          alt="Agenda do dia da recepção: o próximo paciente em destaque, com os botões Marcar chegada e Não veio, e a lista das outras consultas." />
+      </section>
+
+      <section id="como-experimentar">
+        <h2>Como experimentar</h2>
+        <ol class="passos-lp">
+          <li><b>Entre na simulação.</b> Você começa como Rita, da recepção, com a agenda de hoje já cheia.</li>
+          <li><b>Troque de papel</b> no seu nome, no canto de cima: Enfermagem, Médico, Paciente ou Gestor. Cada um vê só o que lhe cabe.</li>
+          <li><b>Mexa à vontade.</b> "Recomeçar do zero", no mesmo menu, devolve os dados de exemplo.</li>
+        </ol>
+        <p class="nota"><b>Nada é salvo.</b> Os dados ficam só nesta aba do navegador e somem quando você a fecha. Pacientes e médicos são fictícios.</p>
+      </section>
+
+      <section>
+        <h2>Um paciente, cinco papéis</h2>
+        <p class="lead">Pedro chega à clínica com febre. Em 40 segundos, ele passa por todo o sistema.</p>
+        <video class="print" controls muted loop playsinline preload="metadata" poster="/midia/poster.jpg" width="1280" height="800"
+          aria-describedby="etapas">
+          <source src="/midia/fluxo.webm" type="video/webm" />
+          <source src="/midia/fluxo.mp4" type="video/mp4" />
+        </video>
+        <ol class="etapas" id="etapas">
+          <li><img class="print" loading="lazy" src="/midia/1-chegada.png" width="1280" height="800" alt="Agenda com o aviso: Chegada de Pedro marcada, e o botão Desfazer." />
+            <b>Recepção</b> marca a chegada. Um aviso permite desfazer.</li>
+          <li><img class="print" loading="lazy" src="/midia/2-triagem.png" width="1280" height="800" alt="Triagem: sugestão Amarelo, urgente, com os motivos, e a escolha final da enfermagem." />
+            <b>Enfermagem</b> registra queixa e sinais vitais. O sistema sugere a cor de risco; quem decide é a enfermeira.</li>
+          <li><img class="print" loading="lazy" src="/midia/3-fila.png" width="1280" height="800" alt="Fila do médico em cartões, os mais urgentes primeiro, cada um com a cor e o nome do risco." />
+            <b>Médico</b> vê a fila pela urgência, não pela ordem de chegada.</li>
+          <li><img class="print" loading="lazy" src="/midia/4-prontuario.png" width="1280" height="800" alt="Prontuário em duas colunas: triagem de hoje e histórico à esquerda, atendimento com diagnóstico CID-10 à direita." />
+            No <b>prontuário</b>, escreve o atendimento, escolhe o CID-10 e assina. Depois de assinado, só cabe adendo.</li>
+          <li><img class="print" loading="lazy" src="/midia/5-portal.png" width="1280" height="800" alt="Portal do paciente: gráficos de hemoglobina glicada e glicemia ao longo do tempo." />
+            O <b>paciente</b> vê as próprias consultas, exames e o que o médico registrou.</li>
+          <li><img class="print" loading="lazy" src="/midia/6-indicadores.png" width="1280" height="800" alt="Indicadores do gestor: atendimentos, faltas, espera média, atendimentos por dia e risco nas triagens." />
+            O <b>gestor</b> acompanha faltas, espera e risco, e audita quem abriu cada prontuário.</li>
+        </ol>
+      </section>
+
+      <section class="duas">
+        <div>
+          <h2>Por baixo: o backend de verdade</h2>
+          <p>O sistema existe também em Postgres/Supabase, na pasta <code>supabase/</code> do repositório:</p>
+          <ul>
+            <li>Permissão por papel no próprio banco (RLS): a recepção não lê prontuário, o paciente só vê o que é dele.</li>
+            <li>Toda abertura de prontuário fica registrada na auditoria.</li>
+            <li>Atendimento assinado não pode mais ser alterado; a hora da assinatura é a do servidor.</li>
+            <li>Horário sem conflito e regras de triagem validados no banco.</li>
+            <li>78 testes pgTAP no banco e 72 testes Vitest no site, rodando a cada envio no GitHub Actions.</li>
+          </ul>
+          <p class="fraco">Por que o site usa uma simulação? Para qualquer pessoa experimentar todos os papéis sem conta, sem
+            servidor ligado e sem dados de saúde reais. A simulação responde às telas com a mesma API e as mesmas regras.</p>
+        </div>
+        <div>
+          <h2>Decisões de design</h2>
+          <ul>
+            <li>Pensado para quem tem mais idade: letra grande, fonte Atkinson Hyperlegible, botões largos, textos sem jargão.</li>
+            <li>Cor de risco sempre acompanhada do nome e de um ícone, nunca só a cor.</li>
+            <li>Movimento só quando explica algo: o paciente que sai do destaque, a linha que mudou. "Reduzir movimento" desliga tudo.</li>
+            <li>Ações que não voltam atrás pedem confirmação; as que voltam oferecem "Desfazer".</li>
+            <li>React, TypeScript e Vite, publicado no GitHub Pages.</li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="botoes centro"><a class="btn" href="app.html#/agenda">Entrar na simulação</a></p>
+    </main>
+
+    <footer class="rodape-lp">
+      <p>Dados fictícios. A classificação de risco é uma sugestão para estudo, não um dispositivo médico.</p>
+      <p><a href="https://github.com/Jvbmc/sistema-clinica">github.com/Jvbmc/sistema-clinica</a></p>
+    </footer>
   </body>
 </html>

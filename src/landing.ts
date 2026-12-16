@@ -3,6 +3,7 @@ import '@fontsource/atkinson-hyperlegible-next/400.css'
 import '@fontsource/atkinson-hyperlegible-next/700.css'
 import './tokens.css'
 import './landing.css'
+import { reduzido } from './preferencias'
 
 // Antes, o app ficava no endereço principal: "#/agenda" e afins agora moram em app.html.
 export function destinoAntigo(hash: string): string | null {
@@ -14,8 +15,8 @@ if (typeof location !== 'undefined') {
   if (destino) location.replace(destino)
 }
 
-// o vídeo só toca sozinho para quem não pediu menos movimento
-if (typeof document !== 'undefined' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// o vídeo só toca sozinho para quem não pediu menos movimento (no aparelho ou no menu do app)
+if (typeof document !== 'undefined' && !reduzido()) {
   const video = document.querySelector('video')
   video?.play().catch(() => {}) // navegador pode recusar; os controles continuam lá
 }

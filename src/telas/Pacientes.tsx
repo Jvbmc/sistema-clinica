@@ -6,7 +6,7 @@ import { cpfValido, formatarCpf, soDigitos } from '../cpf'
 import { cnsValido } from '../cns'
 import { buscarPacientes, mensagemDeErro, type Paciente } from '../dados'
 import { avisar } from '../aviso'
-import { useEntrada, useFlip } from '../movimento'
+import { useDestaque, useEntrada, useFlip } from '../movimento'
 import { idade } from '../triagem'
 
 
@@ -15,7 +15,7 @@ export function Pacientes() {
   const [lista, setLista] = useState<Paciente[] | null>(null)
   const [editando, setEditando] = useState<Paciente | 'novo' | null>(null)
   const [erro, setErro] = useState('')
-  const [salvo, setSalvo] = useState<string | null>(null)
+  const [salvo, setSalvo] = useDestaque()
   const [recarga, setRecarga] = useState(0) // busca de novo mesmo se o termo não mudou
   const pedido = useRef(0)
   const linhas = useFlip<HTMLUListElement>([lista], salvo)

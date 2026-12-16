@@ -7,7 +7,7 @@ import { mensagemDeErro } from '../dados'
 import { avisar } from '../aviso'
 import { confirmar } from '../confirmar'
 import { chamar, usePerfil } from '../perfil'
-import { saudacao, sair, useEntrada, useFlip } from '../movimento'
+import { saudacao, sair, useDestaque, useEntrada, useFlip } from '../movimento'
 
 type Item = { id: string; inicio: string; status: Status; pacientes: { nome: string }; perfis: { nome: string } | null }
 
@@ -26,11 +26,14 @@ export function Agenda() {
   const ehHoje = dia === hojeLocal()
   const [itens, setItens] = useState<Item[] | null>(null)
   const [erro, setErro] = useState('')
-  const [mudou, setMudou] = useState<string | null>(null)
+  const [mudou, setMudou] = useDestaque()
   const ocupado = useRef(false)
+  // o Desfazer de um aviso antigo pode rodar depois de trocar de dia: busca sempre o dia da tela
+  const diaAtual = useRef(dia)
+  diaAtual.current = dia
 
   async function buscar() {
-    const [de, ate] = limitesDoDia(dia)
+    const [de, ate] = limitesDoDia(diaAtual.current)
     const { data, error } = await supabase
       .from('agendamentos')
       .select('id, inicio, status, pacientes(nome), perfis(nome)')
@@ -55,7 +58,7 @@ export function Agenda() {
     setErro('')
     const novos = await buscar()
     // o cartão só troca de conteúdo se o próximo paciente mudou
-    if (novos && ehHoje && novos.find((i) => i.status === 'agendado')?.id !== proximo?.id) await sair(cartao.current)
+    if (novos && diaAtual.current === hojeLocal() && novos.find((i) => i.status === 'agendado')?.id !== proximo?.id) await sair(cartao.current)
     setMudou(item.id)
     if (novos) setItens(novos)
     ocupado.current = false

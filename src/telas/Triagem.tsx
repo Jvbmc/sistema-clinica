@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, PaperPlaneTilt } from '@phosphor-icons/react'
 import { supabase } from '../supabase'
 import { hojeLocal, hora, limitesDoDia } from '../agenda'
 import { mensagemDeErro } from '../dados'
-import { NOME_RISCO, ORDEM, idade, sugerirRisco, type Risco, type Sinais } from '../triagem'
+import { NOME_RISCO, ORDEM, idade, riscoPelaSeta, sugerirRisco, type Risco, type Sinais } from '../triagem'
+import { ICONE_RISCO } from '../Risco'
 import { avisar } from '../aviso'
 import { chamar, usePerfil } from '../perfil'
 import { saudacao, sair, useEntrada, useFlip } from '../movimento'
@@ -185,12 +186,22 @@ function FormularioTriagem({ item, fechar }: { item: Item; fechar: () => void })
               </div>
               <h2 ref={titulo} tabIndex={-1} id="classificacao">Classificação final</h2>
               <p className="fraco" style={{ marginTop: -6 }}>Quem decide é você. A sugestão é uma regra de estudo, não um dispositivo médico.</p>
-              <div className="opcoes" role="radiogroup" aria-labelledby="classificacao">
-                {ORDEM.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={risco === r} className={`opcao risco-op r-${r}`} onClick={() => setEscolhido(r)}>
-                    <span className="bolinha" aria-hidden />{NOME_RISCO[r]}
-                  </button>
-                ))}
+              <div className="opcoes" role="radiogroup" aria-labelledby="classificacao" onKeyDown={(e) => {
+                const novo = riscoPelaSeta(risco, e.key)
+                if (!novo) return
+                e.preventDefault()
+                setEscolhido(novo)
+                e.currentTarget.querySelector<HTMLElement>(`[data-risco=${novo}]`)?.focus()
+              }}>
+                {ORDEM.map((r) => {
+                  const Icone = ICONE_RISCO[r]
+                  return (
+                    <button key={r} type="button" role="radio" data-risco={r} aria-checked={risco === r} tabIndex={risco === r ? 0 : -1}
+                      className={`opcao risco-op r-${r}`} onClick={() => setEscolhido(r)}>
+                      <Icone aria-hidden className="ic" weight="bold" />{NOME_RISCO[r]}
+                    </button>
+                  )
+                })}
               </div>
               {escolhido && escolhido !== sugestao.risco && <p className="fraco">Você mudou a sugestão ({NOME_RISCO[sugestao.risco]}).</p>}
               <div className="acoes">

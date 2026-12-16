@@ -8,6 +8,7 @@ import { MagnifyingGlass } from '@phosphor-icons/react'
 import { EtiquetaRisco } from '../Risco'
 import { avisar } from '../aviso'
 import { chamar, iniciais, usePerfil } from '../perfil'
+import { semAcento } from '../movimento'
 import { saudacao } from '../movimento'
 
 type Dados = {
@@ -223,8 +224,8 @@ export function Auditoria() {
     })
   }, [])
 
-  const termo = filtro.trim().toLocaleLowerCase('pt-BR')
-  const visiveis = linhas?.filter((l) => !termo || `${l.quem} ${l.paciente}`.toLocaleLowerCase('pt-BR').includes(termo))
+  const termo = semAcento(filtro.trim())
+  const visiveis = linhas?.filter((l) => !termo || semAcento(`${l.quem} ${l.paciente}`).includes(termo))
 
   return (
     <section>

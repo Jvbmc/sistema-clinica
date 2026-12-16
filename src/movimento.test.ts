@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { sair, saudacao, semAcento } from './movimento'
+import { focoPerdido, sair, saudacao, semAcento } from './movimento'
 import { avisar, fecharAviso, ouvirAviso, pausarAviso, type Aviso } from './aviso'
 
 test('busca sem acento: "lu" acha "Lúcia"', () => {
@@ -48,4 +48,14 @@ test('sair não lança se a animação for cancelada no meio', async () => {
   cancelada.catch(() => {})
   const el = { animate: () => ({ finished: cancelada }) } as unknown as Element
   await expect(sair(el)).resolves.toBeUndefined()
+})
+
+test('foco perdido: no corpo, fora da página ou dentro de algo escondido', () => {
+  const corpo = {} as Element
+  const el = (conectado: boolean, escondido: boolean) => ({ isConnected: conectado, closest: () => (escondido ? {} : null) }) as unknown as Element
+  expect(focoPerdido(null, corpo)).toBe(true)
+  expect(focoPerdido(corpo, corpo)).toBe(true)
+  expect(focoPerdido(el(false, false), corpo)).toBe(true) // o botão sumiu
+  expect(focoPerdido(el(true, true), corpo)).toBe(true) // item do menu que fechou
+  expect(focoPerdido(el(true, false), corpo)).toBe(false)
 })

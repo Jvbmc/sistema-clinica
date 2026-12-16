@@ -1,3 +1,4 @@
+import { ArrowClockwise } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { hojeLocal, hora, limitesDoDia } from '../agenda'
@@ -78,6 +79,8 @@ export function Fila() {
         {fila === null ? 'Carregando…' : n ? `${n} ${n === 1 ? 'paciente aguarda' : 'pacientes aguardam'}. Os mais urgentes vêm primeiro.` : 'Ninguém aguardando agora.'}
       </p>
       {erro && <p role="alert" className="erro">{erro}</p>}
+      {/* a fila também se atualiza sozinha a cada 30 s */}
+      <p style={{ margin: '-12px 0 20px' }}><button className="btn sec pequeno" onClick={carregar}><ArrowClockwise aria-hidden className="ic" /> Atualizar fila</button></p>
       <ul className="fila entrada" ref={lista}>
         {fila?.map((i) => (
           <li key={i.id} data-chave={i.id} className={`r-${i.triagem?.risco ?? 'azul'}`}>

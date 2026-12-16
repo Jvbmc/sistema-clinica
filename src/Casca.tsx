@@ -119,7 +119,8 @@ export function Aviso() {
     <div className={`aviso${aviso ? ' mostra' : ''}`} role="status" aria-live="polite"
       onPointerEnter={() => pausarAviso(true)} onPointerLeave={() => pausarAviso(false)}
       onFocus={() => pausarAviso(true)} onBlur={() => pausarAviso(false)}>
-      <span aria-hidden={!aviso}>{a?.texto}</span>
+      {/* key: o mesmo texto duas vezes seguidas é anunciado de novo */}
+      <span key={a?.id} aria-hidden={!aviso}>{a?.texto}</span>
       {aviso?.desfazer && <button onClick={() => { document.getElementById('conteudo')?.focus({ preventScroll: true }); aviso.desfazer?.() }}>Desfazer</button>}
     </div>
   )

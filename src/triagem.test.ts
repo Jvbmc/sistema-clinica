@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { idade, ordenarFila, sugerirRisco, type Sinais } from './triagem'
+import { idade, ordenarFila, riscoPelaSeta, sugerirRisco, type Sinais } from './triagem'
 
 const normal: Sinais = {
   pressao_sistolica: 120, pressao_diastolica: 80, freq_cardiaca: 75,
@@ -75,4 +75,13 @@ test('fila do médico: em atendimento, depois risco, depois chegada', () => {
     item('atendendo', 'azul', '09:45', 'em_atendimento'),
   ])
   expect(fila.map((i) => i.id)).toEqual(['atendendo', 'vermelho-tarde', 'amarelo-1', 'amarelo-2', 'verde-cedo', 'sem-triagem'])
+})
+
+test('setas percorrem as cores de risco em volta, como um grupo de opções', () => {
+  expect(riscoPelaSeta('vermelho', 'ArrowRight')).toBe('amarelo')
+  expect(riscoPelaSeta('vermelho', 'ArrowDown')).toBe('amarelo')
+  expect(riscoPelaSeta('azul', 'ArrowRight')).toBe('vermelho')
+  expect(riscoPelaSeta('vermelho', 'ArrowLeft')).toBe('azul')
+  expect(riscoPelaSeta('verde', 'ArrowUp')).toBe('amarelo')
+  expect(riscoPelaSeta('verde', 'Enter')).toBeNull()
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import { hora } from '../agenda'
 import { mensagemDeErro, type Paciente } from '../dados'
@@ -228,13 +228,13 @@ function CartaoAtendimento({ a, medico, cids, adendos, nomes, podeAdendo, abrirA
     <div>
       <p className="evento-cab">
         <b>Atendimento</b> · {dataHora(a.criado_em)} · {medico ?? 'médico'}{' '}
-        {a.assinado_em ? <span className="pill s-concluido">Assinado</span> : <span className="pill s-aguardando">Rascunho</span>}
+        {a.assinado_em ? <span className="pill s-concluido">Assinado {dataHora(a.assinado_em)}</span> : <span className="pill s-aguardando">Rascunho</span>}
       </p>
       <Texto a={a} cids={cids} />
       {adendos.map((ad) => (
         <div key={ad.id} className="adendo">
           <p className="evento-cab"><b>Adendo</b> · {dataHora(ad.criado_em)} · {nomes.get(ad.medico_id) ?? 'médico'}{' '}
-            {ad.assinado_em ? <span className="pill s-concluido">Assinado</span> : <span className="pill s-aguardando">Rascunho</span>}
+            {ad.assinado_em ? <span className="pill s-concluido">Assinado {dataHora(ad.assinado_em)}</span> : <span className="pill s-aguardando">Rascunho</span>}
           </p>
           <Texto a={ad} cids={cids} />
         </div>
@@ -271,6 +271,7 @@ function FormularioAtendimento({ titulo, inicial, base, aoSalvar, cancelar }: {
   const [conduta, setConduta] = useState(inicial?.conduta ?? '')
   const [escolhidos, setEscolhidos] = useState<Cid[]>([])
   const [termo, setTermo] = useState('')
+  const busca = useRef<HTMLInputElement>(null)
   const [resultados, setResultados] = useState<Cid[]>([])
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -329,14 +330,14 @@ function FormularioAtendimento({ titulo, inicial, base, aoSalvar, cancelar }: {
         <label className="campo">Diagnóstico (CID-10)<small>Digite o nome da doença ou o código.</small>
           <span className="busca">
             <MagnifyingGlass aria-hidden />
-            <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Ex.: diabetes ou E11" autoComplete="off" />
+            <input ref={busca} type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Ex.: diabetes ou E11" autoComplete="off" />
           </span>
         </label>
         {resultados.length > 0 && (
           <ul className="sugestoes" aria-label="Códigos encontrados">
             {resultados.filter((c) => !escolhidos.some((x) => x.codigo === c.codigo)).slice(0, 6).map((c) => (
               <li key={c.codigo}>
-                <button type="button" onClick={() => { setEscolhidos([...escolhidos, c]); setTermo('') }}><b>{c.codigo}</b>{c.descricao}</button>
+                <button type="button" onClick={() => { setEscolhidos([...escolhidos, c]); setTermo(''); busca.current?.focus() }}><b>{c.codigo}</b>{c.descricao}</button>
               </li>
             ))}
           </ul>
@@ -346,7 +347,7 @@ function FormularioAtendimento({ titulo, inicial, base, aoSalvar, cancelar }: {
             {escolhidos.map((c) => (
               <li key={c.codigo} className="chip">
                 {c.codigo} · {c.descricao}
-                <button type="button" aria-label={`Tirar ${c.codigo}`} onClick={() => setEscolhidos(escolhidos.filter((x) => x.codigo !== c.codigo))}>
+                <button type="button" aria-label={`Tirar ${c.codigo}`} onClick={() => { setEscolhidos(escolhidos.filter((x) => x.codigo !== c.codigo)); busca.current?.focus() }}>
                   <X aria-hidden weight="bold" />
                 </button>
               </li>

@@ -69,3 +69,10 @@ export function ordenarFila<T extends { status: string; chegada_em: string; tria
   const peso = (i: T) => (i.status === 'em_atendimento' ? -1 : ORDEM.indexOf(i.triagem?.risco ?? 'azul'))
   return [...itens].sort((a, b) => peso(a) - peso(b) || a.chegada_em.localeCompare(b.chegada_em))
 }
+
+// Setas num grupo de opções (radiogroup): andam pelas cores e dão a volta. Outras teclas: null.
+export function riscoPelaSeta(atual: Risco, tecla: string): Risco | null {
+  const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[tecla]
+  if (!passo) return null
+  return ORDEM[(ORDEM.indexOf(atual) + passo + ORDEM.length) % ORDEM.length]
+}

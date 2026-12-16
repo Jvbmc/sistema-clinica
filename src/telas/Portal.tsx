@@ -28,8 +28,9 @@ export function MinhasConsultas() {
       .from('agendamentos')
       .select('id, inicio, status, perfis(nome)')
       .order('inicio', { ascending: false })
-    if (error) return setErro('Não foi possível carregar suas consultas.')
+    if (error) { setErro('Não foi possível carregar suas consultas.'); return false }
     setConsultas(data as unknown as Consulta[])
+    return true
   }
 
   useEffect(() => {
@@ -43,7 +44,8 @@ export function MinhasConsultas() {
     setErro('')
     if (c.id === primeira?.id) await sair(cartao.current)
     avisar('Consulta cancelada. Para marcar outra, ligue para a clínica.')
-    carregar()
+    // sem a lista nova, o cartão não troca: desfaz a saída para ele não ficar invisível
+    if (!(await carregar())) cartao.current?.getAnimations().forEach((a) => a.cancel())
   }
 
   const agora = new Date().toISOString()

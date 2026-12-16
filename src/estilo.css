@@ -113,7 +113,7 @@ textarea { min-height: 120px; resize: vertical; }
 .opcao:active { transform: scale(.97); }
 .opcao[aria-pressed="true"], .opcao[aria-checked="true"] { border-color: var(--verde); background: var(--verde-claro); color: var(--verde-escuro); font-weight: 700; }
 .opcao.risco-op[aria-checked="true"] { border-color: var(--rc); background: var(--rf); color: var(--rt); }
-.risco-op .bolinha { width: 16px; height: 16px; border-radius: 50%; background: var(--rc); flex: none; }
+.risco-op .ic { color: var(--rc); }
 .sugestao { border-left: 6px solid var(--rc); background: var(--rf); color: var(--rt); border-radius: var(--r-ctl); padding: 14px 18px; margin-bottom: 18px; }
 .sugestao ul { margin: 4px 0 0; padding-left: 20px; }
 
@@ -191,11 +191,14 @@ dialog.dialogo h2 { font-size: 24px; }
 .reduzir .aviso, .reduzir .aviso.mostra { transform: translate(-50%, 0); }
 .reduzir .menu, .reduzir .menu[hidden], .reduzir dialog.dialogo, .reduzir dialog.dialogo:not([open]) { transform: none; }
 .reduzir .btn:active, .reduzir .opcao:active { transform: none; }
+.reduzir .abas .copia { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .tela, .entrada > * { animation: aparece 200ms ease both; }
   .fim > svg, .barras .bar, .hbar .enche, .grafico .linha-g { animation: none; }
   .aviso, .aviso.mostra { transform: translate(-50%, 0); }
   .menu, .menu[hidden], dialog.dialogo, dialog.dialogo:not([open]) { transform: none; }
+  .opcao:active { transform: none; }
+  .abas .copia { transition: none; }
 }
 .grafico figcaption { margin-bottom: 8px; }
 .grafico-area { position: relative; }

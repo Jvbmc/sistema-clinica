@@ -1,7 +1,7 @@
 // Grava o vídeo e os prints da página de apresentação a partir do app real (npm run midia).
 // Precisa do Chrome instalado e do ffmpeg no PATH. Roda só na máquina de quem mantém o projeto, não no CI.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, preview } from 'vite'
@@ -25,7 +25,8 @@ try {
   const ctx = await navegador.newContext({ viewport: TELA, deviceScaleFactor: 2, recordVideo: { dir: temp, size: TELA }, locale: 'pt-BR' })
   await ctx.clock.install({ time: manha })
   const p = await ctx.newPage()
-  const print = (nome) => p.screenshot({ path: join(SAIDA, `${nome}.png`) })
+  const prints = []
+  const print = async (nome) => { await p.screenshot({ path: join(temp, `${nome}.png`) }); prints.push(nome) }
   const trocar = async (papel) => {
     await p.locator('header button[aria-expanded]').click()
     await pausa(700)
@@ -107,9 +108,12 @@ try {
   ff('-ss', '1', '-i', video, '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-preset', 'slow', '-movflags', '+faststart', join(SAIDA, 'fluxo.mp4'))
   ff('-ss', '1', '-i', video, '-an', '-c:v', 'libvpx-vp9', '-crf', '40', '-b:v', '0', join(SAIDA, 'fluxo.webm'))
   ff('-i', join(SAIDA, 'fluxo.mp4'), '-frames:v', '1', '-q:v', '3', join(SAIDA, 'poster.jpg'))
+  // prints em WebP (~60% menores que PNG); a agenda também em PNG, para o README
+  for (const nome of prints) ff('-i', join(temp, `${nome}.png`), '-c:v', 'libwebp', '-quality', '82', join(SAIDA, `${nome}.webp`))
+  copyFileSync(join(temp, 'agenda.png'), join(SAIDA, 'agenda.png'))
 
   const kb = (f) => Math.round(statSync(join(SAIDA, f)).size / 1024)
-  console.log(['agenda.png', 'og.png', 'fluxo.mp4', 'fluxo.webm', 'poster.jpg'].map((f) => `${f}: ${kb(f)} KB`).join('\n'))
+  console.log(['agenda.webp', 'og.png', 'fluxo.mp4', 'fluxo.webm', 'poster.jpg'].map((f) => `${f}: ${kb(f)} KB`).join('\n'))
 } finally {
   await navegador.close()
   await servidor.close()

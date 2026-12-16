@@ -24,7 +24,7 @@
       <a class="fraco" href="https://github.com/Jvbmc/sistema-clinica">GitHub</a>
     </header>
 
-    <main id="conteudo">
+    <main id="conteudo" tabindex="-1">
       <section class="abertura">
         <div>
           <p class="selo">Projeto de portfólio</p>
@@ -54,7 +54,7 @@
         <h2>Um paciente, cinco papéis</h2>
         <p class="lead">Pedro chega à clínica com febre. Em 40 segundos, ele passa por todo o sistema.</p>
         <video class="print" controls muted loop playsinline preload="metadata" poster="/midia/poster.jpg" width="1280" height="800"
-          aria-describedby="etapas">
+          aria-label="Vídeo sem som: Pedro passa pelos cinco papéis" aria-describedby="etapas">
           <source src="/midia/fluxo.webm" type="video/webm" />
           <source src="/midia/fluxo.mp4" type="video/mp4" />
         </video>
@@ -83,7 +83,7 @@
             <li>Toda abertura de prontuário fica registrada na auditoria.</li>
             <li>Atendimento assinado não pode mais ser alterado; a hora da assinatura é a do servidor.</li>
             <li>Horário sem conflito e regras de triagem validados no banco.</li>
-            <li>78 testes pgTAP no banco e 72 testes Vitest no site, rodando a cada envio no GitHub Actions.</li>
+            <li>Testes automáticos no banco (pgTAP) e no site (Vitest), rodando a cada envio no GitHub Actions.</li>
           </ul>
           <p class="fraco">Por que o site usa uma simulação? Para qualquer pessoa experimentar todos os papéis sem conta, sem
             servidor ligado e sem dados de saúde reais. A simulação responde às telas com a mesma API e as mesmas regras.</p>

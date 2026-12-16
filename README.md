@@ -1,10 +1,12 @@
-# Clínica
+# Clínica Bem-Estar
 
 Sistema para uma clínica pequena: recepção, triagem, prontuário, portal do paciente e gestão.
 
-**Experimente:** https://jvbmc.github.io/sistema-clinica/
+**Apresentação:** https://jvbmc.github.io/sistema-clinica/ · **Direto no app:** https://jvbmc.github.io/sistema-clinica/app.html
 
-O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fictícios. Uma barra no topo troca o papel (Recepção, Enfermagem, Médico, Paciente, Gestor), e "Recomeçar" volta tudo ao início. Os dados ficam só na sua aba: ninguém mais vê, e somem quando ela fecha.
+![Agenda do dia da recepção](public/midia/agenda.png)
+
+O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fictícios. O menu no seu nome (canto de cima) troca o papel (Recepção, Enfermagem, Médico, Paciente, Gestor), liga "Reduzir movimento" e tem "Recomeçar do zero". Os dados ficam só na sua aba: ninguém mais vê, e somem quando ela fecha.
 
 > Dados fictícios. A classificação de risco é uma sugestão para estudo, não um dispositivo médico.
 
@@ -20,7 +22,7 @@ O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fi
 
 ## Como funciona
 
-- **Site** (`src/`): React 19 + TypeScript + Vite, publicado no GitHub Pages. As telas usam a mesma API do Supabase, mas respondida por uma imitação em memória (`src/simulacao/`), com as mesmas regras de negócio: horário sem conflito, triagem que manda o paciente para a fila, assinatura que trava o atendimento, adendo, auditoria.
+- **Site** (`src/`): React 19 + TypeScript + Vite, publicado no GitHub Pages. Duas páginas: `index.html` (apresentação, sem React) e `app.html` (o sistema). As telas usam a mesma API do Supabase, mas respondida por uma imitação em memória (`src/simulacao/`), com as mesmas regras de negócio: horário sem conflito, triagem que manda o paciente para a fila, assinatura que trava o atendimento, adendo, auditoria.
 - **Backend de referência** (`supabase/`): o mesmo sistema em Postgres/Supabase, com RLS por papel, auditoria de toda leitura de prontuário, atendimento assinado imutável e assinatura com hora do servidor. Não é usado pelo site; serve para mostrar como o sistema roda de verdade, e os testes dele rodam no CI.
 
 ## Rodar
@@ -28,6 +30,12 @@ O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fi
 ```bash
 npm install
 npm run dev
+```
+
+## Vídeo e prints da apresentação
+
+```bash
+npm run midia     # grava public/midia/ a partir do app real (precisa do Chrome e do ffmpeg)
 ```
 
 ## Testes

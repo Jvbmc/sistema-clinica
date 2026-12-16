@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { hora } from '../agenda'
 import { mensagemDeErro, type Paciente } from '../dados'
-import { NOME_RISCO, idade, type Risco } from '../triagem'
+import { idade, type Risco } from '../triagem'
+import { ArrowLeft, MagnifyingGlass, Plus, Signature, X } from '@phosphor-icons/react'
+import { EtiquetaRisco } from '../Risco'
+import { avisar } from '../aviso'
+import { confirmar } from '../confirmar'
 import { GraficoExame } from '../GraficoExame'
 import type { ItemFila } from './Fila'
 
@@ -84,7 +88,7 @@ export function Prontuario({ item, eu, voltar }: { item: ItemFila; eu: string; v
     lembrarCids(a.cids)
   }
 
-  if (erro) return (<><p role="alert" className="erro">{erro}</p><button onClick={voltar}>Voltar para a fila</button></>)
+  if (erro) return (<section><p role="alert" className="erro">{erro}</p><button className="btn sec" onClick={voltar}>Voltar para a fila</button></section>)
   if (!dados) return <p className="carregando">Abrindo prontuário…</p>
 
   const p = dados.paciente
@@ -126,10 +130,10 @@ export function Prontuario({ item, eu, voltar }: { item: ItemFila; eu: string; v
       quando: t.criada_em,
       chave: t.id,
       conteudo: (
-        <div className="evento">
-          <p className="evento-cab"><strong>Triagem</strong> · {dataHora(t.criada_em)} <span className={`status risco-${t.risco}`}>{NOME_RISCO[t.risco]}</span></p>
+        <div>
+          <p className="evento-cab"><b>Triagem</b> · {dataHora(t.criada_em)} <EtiquetaRisco risco={t.risco} /></p>
           <p>{t.queixa}</p>
-          <p className="vazio">{sinaisTexto(t)}</p>
+          <p className="fraco">{sinaisTexto(t)}</p>
         </div>
       ),
     })),
@@ -137,62 +141,76 @@ export function Prontuario({ item, eu, voltar }: { item: ItemFila; eu: string; v
       quando: data,
       chave: 'exames-' + data,
       conteudo: (
-        <div className="evento">
-          <p className="evento-cab"><strong>Exames</strong> · {dataBR(data)}</p>
+        <div>
+          <p className="evento-cab"><b>Exames</b> · {dataBR(data)}</p>
           <ul>{lista.map((e) => <li key={e.id}>{e.nome}: {String(e.valor).replace('.', ',')} {e.unidade}{e.referencia && ` (ref. ${e.referencia})`}</li>)}</ul>
         </div>
       ),
     })),
   ].sort((a, b) => b.quando.localeCompare(a.quando))
 
+  const sexo = { F: 'feminino', M: 'masculino', I: 'não informado' }[p.sexo]
   return (
-    <>
-      <div className="linha topo">
-        <h1>{p.nome}</h1>
-        <button className="secundario" onClick={voltar}>Voltar para a fila</button>
-      </div>
-      <p>
-        {idade(p.nascimento)} anos · nascimento {dataBR(p.nascimento)} · sexo {p.sexo}
-        {p.cns && ` · CNS ${p.cns}`} · consulta {hora(item.inicio)}
+    <section>
+      <button className="btn texto voltar" onClick={voltar}><ArrowLeft aria-hidden className="ic" weight="bold" /> Voltar para a fila</button>
+      <h1>{p.nome}</h1>
+      <p className="sub">
+        {idade(p.nascimento)} anos · nasceu em {dataBR(p.nascimento)} · sexo {sexo}
+        {p.cns && ` · CNS ${p.cns}`} · consulta às {hora(item.inicio)}
       </p>
 
-      {triagemHoje ? (
-        <section className={`cartao risco-${triagemHoje.risco}`} aria-label="Triagem de hoje">
-          <strong>Triagem de hoje: {NOME_RISCO[triagemHoje.risco]}</strong>
-          <p>{triagemHoje.queixa}</p>
-          <p>{sinaisTexto(triagemHoje)}</p>
-        </section>
-      ) : (
-        <p className="aviso">Paciente sem triagem registrada hoje.</p>
-      )}
+      <div className="pront">
+        <div>
+          <section className="cartao" aria-labelledby="tri-hoje">
+            <h2 id="tri-hoje">Triagem de hoje</h2>
+            {triagemHoje ? (
+              <>
+                <EtiquetaRisco risco={triagemHoje.risco} />
+                <p style={{ margin: '10px 0 0' }}>“{triagemHoje.queixa}”</p>
+                <div className="sinais">
+                  {triagemHoje.pressao_sistolica && <div><span className="fraco">Pressão</span><b>{triagemHoje.pressao_sistolica}/{triagemHoje.pressao_diastolica ?? '?'}</b></div>}
+                  {triagemHoje.freq_cardiaca && <div><span className="fraco">Batimentos</span><b>{triagemHoje.freq_cardiaca}</b></div>}
+                  {triagemHoje.saturacao && <div><span className="fraco">Saturação</span><b>{triagemHoje.saturacao}%</b></div>}
+                  {triagemHoje.temperatura && <div><span className="fraco">Temperatura</span><b>{String(triagemHoje.temperatura).replace('.', ',')}°</b></div>}
+                  {triagemHoje.freq_respiratoria && <div><span className="fraco">Respiração</span><b>{triagemHoje.freq_respiratoria}</b></div>}
+                </div>
+              </>
+            ) : <p className="fraco" style={{ margin: 0 }}>Sem triagem registrada hoje.</p>}
+          </section>
 
-      {jaAssinado ? (
-        <p className="aviso">Atendimento de hoje já assinado. Para corrigir, use <em>Adicionar adendo</em> no histórico.</p>
-      ) : (
-      <FormularioAtendimento
-        titulo="Atendimento de hoje"
-        inicial={rascunho}
-        base={{ paciente_id: p.id, agendamento_id: item.id }}
-        aoSalvar={(a) => (a.assinado_em ? voltar() : guardar(a))}
-      />
-      )}
+          <section className="cartao" aria-labelledby="hist">
+            <h2 id="hist">Histórico</h2>
+            {eventos.length === 0 && <p className="fraco" style={{ margin: 0 }}>Primeiro registro deste paciente.</p>}
+            <ol className="linha-tempo">{eventos.map((e) => <li key={e.chave}>{e.conteudo}</li>)}</ol>
+          </section>
 
-      <div className="prontuario">
-        <section aria-labelledby="hist">
-          <h2 id="hist">Histórico</h2>
-          {eventos.length === 0 && <p className="vazio">Primeiro registro deste paciente.</p>}
-          <ol className="linha-tempo">{eventos.map((e) => <li key={e.chave}>{e.conteudo}</li>)}</ol>
-        </section>
-        <section aria-labelledby="evol">
-          <h2 id="evol">Evolução dos exames</h2>
-          {porNome.size === 0 && <p className="vazio">Nenhum exame registrado.</p>}
-          {[...porNome].map(([nome, lista]) => (
-            <GraficoExame key={nome} nome={nome} unidade={lista[0].unidade} referencia={lista[0].referencia}
-              pontos={lista.map((e) => ({ data: e.data, valor: Number(e.valor) }))} />
-          ))}
-        </section>
+          {porNome.size > 0 && (
+            <section className="secao" aria-labelledby="evol">
+              <h2 id="evol">Evolução dos exames</h2>
+              {[...porNome].map(([nome, lista]) => (
+                <GraficoExame key={nome} nome={nome} unidade={lista[0].unidade} referencia={lista[0].referencia}
+                  pontos={lista.map((e) => ({ data: e.data, valor: Number(e.valor) }))} />
+              ))}
+            </section>
+          )}
+        </div>
+
+        {jaAssinado ? (
+          <p className="cartao">O atendimento de hoje já está assinado. Para corrigir, use <b>Adicionar adendo</b> no histórico.</p>
+        ) : (
+          <FormularioAtendimento
+            titulo="Atendimento de hoje"
+            inicial={rascunho}
+            base={{ paciente_id: p.id, agendamento_id: item.id }}
+            aoSalvar={(a) => {
+              if (!a.assinado_em) return guardar(a)
+              avisar(`Atendimento de ${p.nome.split(' ')[0]} assinado.`)
+              voltar()
+            }}
+          />
+        )}
       </div>
-    </>
+    </section>
   )
 }
 
@@ -207,22 +225,21 @@ function CartaoAtendimento({ a, medico, cids, adendos, nomes, podeAdendo, abrirA
   children?: React.ReactNode
 }) {
   return (
-    <div className="evento">
+    <div>
       <p className="evento-cab">
-        <strong>Atendimento</strong> · {dataHora(a.criado_em)} · {medico ?? 'médico'}{' '}
-        {a.assinado_em ? <span className="status status-concluido">Assinado {dataHora(a.assinado_em)}</span>
-          : <span className="status status-chegou">Rascunho</span>}
+        <b>Atendimento</b> · {dataHora(a.criado_em)} · {medico ?? 'médico'}{' '}
+        {a.assinado_em ? <span className="pill s-concluido">Assinado</span> : <span className="pill s-aguardando">Rascunho</span>}
       </p>
       <Texto a={a} cids={cids} />
       {adendos.map((ad) => (
         <div key={ad.id} className="adendo">
-          <p className="evento-cab"><strong>Adendo</strong> · {dataHora(ad.criado_em)} · {nomes.get(ad.medico_id) ?? 'médico'}{' '}
-            {ad.assinado_em ? <span className="status status-concluido">Assinado</span> : <span className="status status-chegou">Rascunho</span>}
+          <p className="evento-cab"><b>Adendo</b> · {dataHora(ad.criado_em)} · {nomes.get(ad.medico_id) ?? 'médico'}{' '}
+            {ad.assinado_em ? <span className="pill s-concluido">Assinado</span> : <span className="pill s-aguardando">Rascunho</span>}
           </p>
           <Texto a={ad} cids={cids} />
         </div>
       ))}
-      {podeAdendo && !children && <button className="secundario" onClick={abrirAdendo}>Adicionar adendo</button>}
+      {podeAdendo && !children && <button className="btn texto pequeno" onClick={abrirAdendo}><Plus aria-hidden className="ic" weight="bold" /> Adicionar adendo</button>}
       {children}
     </div>
   )
@@ -274,7 +291,7 @@ function FormularioAtendimento({ titulo, inicial, base, aoSalvar, cancelar }: {
   }, [termo])
 
   async function salvar(assinar: boolean) {
-    if (assinar && !confirm('Assinar agora? Depois de assinado, o registro não pode ser alterado; correções viram adendo.')) return
+    if (assinar && !(await confirmar({ titulo: 'Assinar o atendimento?', texto: 'Depois de assinado, o texto não pode mais ser mudado. Correções viram um adendo.', sim: 'Sim, assinar' }))) return
     const campos = {
       anamnese: anamnese.trim(),
       exame_fisico: exameFisico.trim(),
@@ -294,59 +311,56 @@ function FormularioAtendimento({ titulo, inicial, base, aoSalvar, cancelar }: {
     aoSalvar(data as Atendimento)
   }
 
+  const tituloId = `form-${base.adendo_de ?? 'hoje'}`
   return (
-    <form className="cartao grade-larga" onSubmit={(e) => e.preventDefault()} aria-label={titulo}>
-      <h2>{titulo}</h2>
-      <label>
-        Anamnese
-        <textarea rows={4} value={anamnese} onChange={(e) => setAnamnese(e.target.value)} />
+    <form className="cartao form" onSubmit={(e) => e.preventDefault()} aria-labelledby={tituloId}>
+      <h2 id={tituloId}>{titulo}</h2>
+      <label className="campo">O que o paciente conta<small>Anamnese</small>
+        <textarea value={anamnese} onChange={(e) => setAnamnese(e.target.value)} />
       </label>
-      <label>
-        Exame físico
-        <textarea rows={3} value={exameFisico} onChange={(e) => setExameFisico(e.target.value)} />
+      <label className="campo">Exame físico
+        <textarea style={{ minHeight: 90 }} value={exameFisico} onChange={(e) => setExameFisico(e.target.value)} />
       </label>
-      <label>
-        Conduta
-        <textarea rows={3} value={conduta} onChange={(e) => setConduta(e.target.value)} />
+      <label className="campo">Conduta<small>Remédios, exames pedidos e retorno.</small>
+        <textarea style={{ minHeight: 90 }} value={conduta} onChange={(e) => setConduta(e.target.value)} />
       </label>
 
-      <fieldset>
-        <legend>CID-10</legend>
-        {escolhidos.length > 0 && (
-          <ul className="cids">
-            {escolhidos.map((c) => (
+      <div>
+        <label className="campo">Diagnóstico (CID-10)<small>Digite o nome da doença ou o código.</small>
+          <span className="busca">
+            <MagnifyingGlass aria-hidden />
+            <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Ex.: diabetes ou E11" autoComplete="off" />
+          </span>
+        </label>
+        {resultados.length > 0 && (
+          <ul className="sugestoes" aria-label="Códigos encontrados">
+            {resultados.filter((c) => !escolhidos.some((x) => x.codigo === c.codigo)).slice(0, 6).map((c) => (
               <li key={c.codigo}>
-                {c.codigo} {c.descricao}{' '}
-                <button type="button" className="secundario" aria-label={`Remover ${c.codigo}`}
-                  onClick={() => setEscolhidos(escolhidos.filter((x) => x.codigo !== c.codigo))}>Remover</button>
+                <button type="button" onClick={() => { setEscolhidos([...escolhidos, c]); setTermo('') }}><b>{c.codigo}</b>{c.descricao}</button>
               </li>
             ))}
           </ul>
         )}
-        <label>
-          Buscar por código ou nome
-          <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="ex.: J02.9 ou faringite" />
-        </label>
-        {resultados.length > 0 && (
-          <ul className="resultados">
-            {resultados.map((c) => (
-              <li key={c.codigo}>
-                <button type="button" className="secundario" disabled={escolhidos.some((x) => x.codigo === c.codigo)}
-                  onClick={() => { setEscolhidos([...escolhidos, c]); setTermo('') }}>
-                  {c.codigo} · {c.descricao}
+        {escolhidos.length > 0 && (
+          <ul className="chips" aria-label="Diagnósticos escolhidos">
+            {escolhidos.map((c) => (
+              <li key={c.codigo} className="chip">
+                {c.codigo} · {c.descricao}
+                <button type="button" aria-label={`Tirar ${c.codigo}`} onClick={() => setEscolhidos(escolhidos.filter((x) => x.codigo !== c.codigo))}>
+                  <X aria-hidden weight="bold" />
                 </button>
               </li>
             ))}
           </ul>
         )}
-      </fieldset>
+      </div>
 
       {erro && <p role="alert" className="erro">{erro}</p>}
-      {aviso && <p role="status" className="aviso">{aviso}</p>}
-      <div className="linha">
-        <button type="button" className="secundario" disabled={salvando} onClick={() => salvar(false)}>Salvar rascunho</button>
-        <button type="button" disabled={salvando} onClick={() => salvar(true)}>Assinar</button>
-        {cancelar && <button type="button" className="secundario" onClick={cancelar}>Cancelar</button>}
+      {aviso && <p role="status" className="fraco" style={{ margin: 0 }}>{aviso}</p>}
+      <div className="acoes" style={{ marginTop: 0 }}>
+        <button type="button" className="btn" disabled={salvando} onClick={() => salvar(true)}><Signature aria-hidden className="ic" weight="bold" /> Assinar</button>
+        <button type="button" className="btn sec" disabled={salvando} onClick={() => salvar(false)}>Salvar rascunho</button>
+        {cancelar && <button type="button" className="btn texto" onClick={cancelar}>Cancelar</button>}
       </div>
     </form>
   )

@@ -57,6 +57,11 @@ test('ilike sem diferenciar maiúsculas e in', async () => {
   expect((await from('perfis').select('id').neq('papel', 'medico')).data).toEqual([{ id: 'r1' }])
 })
 
+test('ilike ignora acento (como unaccent no Postgres)', async () => {
+  expect((await from('pacientes').select('id').ilike('nome', '%joao%')).data).toEqual([{ id: 'p2' }])
+  expect((await from('pacientes').select('id').like('nome', '%Joao%')).data).toEqual([])
+})
+
 test('limit corta o resultado', async () => {
   expect((await from('agendamentos').select('id').order('inicio').limit(1)).data).toEqual([{ id: 'a1' }])
 })

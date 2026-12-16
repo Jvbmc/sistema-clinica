@@ -1,85 +1,88 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { CalendarPlus, MagnifyingGlass, PencilSimple, Plus } from '@phosphor-icons/react'
 import { supabase } from '../supabase'
 import { cpfValido, formatarCpf, soDigitos } from '../cpf'
 import { cnsValido } from '../cns'
 import { buscarPacientes, mensagemDeErro, type Paciente } from '../dados'
+import { avisar } from '../aviso'
+import { useEntrada, useFlip } from '../movimento'
+import { idade } from '../triagem'
+
 
 export function Pacientes() {
   const [termo, setTermo] = useState('')
   const [lista, setLista] = useState<Paciente[] | null>(null)
   const [editando, setEditando] = useState<Paciente | 'novo' | null>(null)
   const [erro, setErro] = useState('')
+  const [salvo, setSalvo] = useState<string | null>(null)
+  const pedido = useRef(0)
+  const linhas = useFlip<HTMLUListElement>([lista], salvo)
+  const form = useEntrada<HTMLDivElement>(editando === 'novo' ? 'novo' : editando?.id ?? null)
 
-  async function buscar(t = termo) {
-    try {
-      setLista(await buscarPacientes(t))
-      setErro('')
-    } catch {
-      setErro('Não foi possível buscar os pacientes.')
-    }
-  }
-
+  // busca enquanto digita; só a resposta mais nova vale
   useEffect(() => {
-    buscar('')
-  }, [])
-
-  function aoBuscar(e: FormEvent) {
-    e.preventDefault()
-    buscar()
-  }
+    const meu = ++pedido.current
+    const t = setTimeout(async () => {
+      try {
+        const achados = await buscarPacientes(termo)
+        if (meu === pedido.current) { setLista(achados); setErro('') }
+      } catch {
+        setErro('Não foi possível buscar os pacientes.')
+      }
+    }, termo ? 200 : 0)
+    return () => clearTimeout(t)
+  }, [termo])
 
   return (
-    <>
+    <section>
       <h1>Pacientes</h1>
-
-      <form className="linha" role="search" onSubmit={aoBuscar}>
-        <label>
-          Buscar por nome ou CPF
-          <input value={termo} onChange={(e) => setTermo(e.target.value)} />
+      <p className="sub">Procure pelo nome ou pelo CPF.</p>
+      <form role="search" onSubmit={(e) => e.preventDefault()}>
+        <label className="busca">
+          <span className="sr">Buscar paciente por nome ou CPF</span>
+          <MagnifyingGlass aria-hidden />
+          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Ex.: Maria ou 123.456" autoComplete="off" autoFocus />
         </label>
-        <button type="submit">Buscar</button>
-        <button type="button" className="secundario" onClick={() => setEditando('novo')}>
-          Cadastrar paciente
-        </button>
       </form>
+      <p className="fraco" aria-live="polite" style={{ margin: '14px 4px' }}>
+        {lista === null ? 'Carregando…' : termo ? `${lista.length} ${lista.length === 1 ? 'encontrado' : 'encontrados'}` : 'Os primeiros 20, em ordem alfabética.'}
+      </p>
       {erro && <p role="alert" className="erro">{erro}</p>}
 
-      {editando && (
-        <FormularioPaciente
-          key={editando === 'novo' ? 'novo' : editando.id}
-          paciente={editando === 'novo' ? undefined : editando}
-          fechar={() => setEditando(null)}
-          aoSalvar={(p) => {
-            setEditando(null)
-            setTermo(p.nome)
-            buscar(p.nome)
-          }}
-        />
-      )}
+      <div ref={form}>
+        {editando ? (
+          <FormularioPaciente
+            key={editando === 'novo' ? 'novo' : editando.id}
+            paciente={editando === 'novo' ? undefined : editando}
+            fechar={() => setEditando(null)}
+            aoSalvar={(p) => {
+              avisar(editando === 'novo' ? `${p.nome} cadastrado.` : 'Cadastro atualizado.')
+              setEditando(null)
+              setSalvo(p.id)
+              setTermo(p.nome)
+            }}
+          />
+        ) : (
+          <div className="acoes" style={{ margin: '0 0 18px' }}>
+            <button className="btn sec" onClick={() => setEditando('novo')}><Plus aria-hidden className="ic" weight="bold" /> Cadastrar paciente</button>
+          </div>
+        )}
+      </div>
 
-      <table>
-        <thead>
-          <tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Telefone</th><th><span className="sr">Ações</span></th></tr>
-        </thead>
-        <tbody>
-          {lista?.map((p) => (
-            <tr key={p.id}>
-              <td>{p.nome}</td>
-              <td>{formatarCpf(p.cpf)}</td>
-              <td>{new Date(p.nascimento + 'T00:00').toLocaleDateString('pt-BR')}</td>
-              <td>{p.telefone}</td>
-              <td className="acoes">
-                <button className="secundario" onClick={() => setEditando(p)}>Editar</button>
-                <Link className="botao" to={`/agendar?paciente=${p.id}`}>Agendar</Link>
-              </td>
-            </tr>
-          ))}
-          {!lista && <tr><td colSpan={5}>Carregando…</td></tr>}
-          {lista?.length === 0 && <tr><td colSpan={5}>Nenhum paciente encontrado.</td></tr>}
-        </tbody>
-      </table>
-    </>
+      <ul className="lista entrada" ref={linhas}>
+        {lista?.map((p) => (
+          <li key={p.id} data-chave={p.id}>
+            <span><b>{p.nome}</b><br /><span className="fraco">{idade(p.nascimento)} anos · CPF {formatarCpf(p.cpf)}{p.telefone && ` · ${p.telefone}`}</span></span>
+            <span className="lado">
+              <button className="btn texto pequeno" onClick={() => setEditando(p)} aria-label={`Editar ${p.nome}`}><PencilSimple aria-hidden className="ic" /> Editar</button>
+              <Link className="btn sec pequeno" to={`/agendar?paciente=${p.id}`}><CalendarPlus aria-hidden className="ic" /> Agendar</Link>
+            </span>
+          </li>
+        ))}
+        {lista?.length === 0 && <li className="vazio">Ninguém encontrado. Confira o nome ou cadastre o paciente.</li>}
+      </ul>
+    </section>
   )
 }
 
@@ -117,45 +120,28 @@ function FormularioPaciente({ paciente, fechar, aoSalvar }: {
 
   const hoje = new Date().toISOString().slice(0, 10)
   return (
-    <form className="cartao grade" onSubmit={salvar} aria-labelledby="titulo-form">
+    <form className="cartao form" onSubmit={salvar} aria-labelledby="titulo-form" style={{ marginBottom: 24 }}>
       <h2 id="titulo-form">{paciente ? `Editar ${paciente.nome}` : 'Novo paciente'}</h2>
-      <label>
-        Nome completo
-        <input name="nome" required defaultValue={paciente?.nome} />
-      </label>
-      <label>
-        CPF
-        <input name="cpf" inputMode="numeric" required defaultValue={paciente && formatarCpf(paciente.cpf)} />
-      </label>
-      <label>
-        CNS (cartão do SUS, opcional)
-        <input name="cns" inputMode="numeric" defaultValue={paciente?.cns ?? ''} />
-      </label>
-      <label>
-        Data de nascimento
-        <input name="nascimento" type="date" max={hoje} required defaultValue={paciente?.nascimento} />
-      </label>
-      <label>
-        Sexo
-        <select name="sexo" required defaultValue={paciente?.sexo ?? ''}>
-          <option value="" disabled>Selecione</option>
-          <option value="F">Feminino</option>
-          <option value="M">Masculino</option>
-          <option value="I">Outro / não informado</option>
-        </select>
-      </label>
-      <label>
-        Telefone
-        <input name="telefone" type="tel" defaultValue={paciente?.telefone ?? ''} />
-      </label>
-      <label>
-        E-mail
-        <input name="email" type="email" defaultValue={paciente?.email ?? ''} />
-      </label>
+      <div className="grade2">
+        <label className="campo largo">Nome completo<input name="nome" required defaultValue={paciente?.nome} autoFocus /></label>
+        <label className="campo">CPF<input name="cpf" inputMode="numeric" required defaultValue={paciente && formatarCpf(paciente.cpf)} /></label>
+        <label className="campo">Data de nascimento<input name="nascimento" type="date" max={hoje} required defaultValue={paciente?.nascimento} /></label>
+        <label className="campo">Sexo
+          <select name="sexo" required defaultValue={paciente?.sexo ?? ''}>
+            <option value="" disabled>Escolha</option>
+            <option value="F">Feminino</option>
+            <option value="M">Masculino</option>
+            <option value="I">Outro / não informado</option>
+          </select>
+        </label>
+        <label className="campo">Telefone<input name="telefone" type="tel" defaultValue={paciente?.telefone ?? ''} /></label>
+        <label className="campo">Cartão do SUS (CNS)<small>Opcional</small><input name="cns" inputMode="numeric" defaultValue={paciente?.cns ?? ''} /></label>
+        <label className="campo">E-mail<small>Opcional</small><input name="email" type="email" defaultValue={paciente?.email ?? ''} /></label>
+      </div>
       {erro && <p role="alert" className="erro">{erro}</p>}
-      <div className="linha">
-        <button type="submit" disabled={salvando}>Salvar</button>
-        <button type="button" className="secundario" onClick={fechar}>Cancelar</button>
+      <div className="acoes" style={{ marginTop: 0 }}>
+        <button className="btn" type="submit" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button className="btn texto" type="button" onClick={fechar}>Cancelar</button>
       </div>
     </form>
   )

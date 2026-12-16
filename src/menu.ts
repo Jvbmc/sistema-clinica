@@ -10,7 +10,7 @@ export const NOME_PAPEL: Record<Papel, string> = {
 
 export type ItemMenu = { caminho: string; rotulo: string }
 
-// O menu só esconde telas; quem bloqueia de verdade é a RLS no banco.
+// O menu só esconde telas; quem bloqueia de verdade são as regras do banco (imitadas na simulação).
 export const MENU: Record<Papel, ItemMenu[]> = {
   recepcao: [
     { caminho: '/agenda', rotulo: 'Agenda do dia' },

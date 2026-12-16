@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { hojeLocal, hora, limitesDoDia } from '../agenda'
 import { mensagemDeErro } from '../dados'
-import { NOME_RISCO, idade, ordenarFila, type Risco } from '../triagem'
+import { idade, ordenarFila, type Risco } from '../triagem'
+import { EtiquetaRisco } from '../Risco'
+import { chamar as chamarPor, usePerfil } from '../perfil'
+import { saudacao, useFlip } from '../movimento'
 import { Prontuario } from './Prontuario'
 
 export type ItemFila = {
@@ -21,6 +24,8 @@ export function Fila() {
   const [atendidos, setAtendidos] = useState<ItemFila[]>([])
   const [atual, setAtual] = useState<ItemFila | null>(null)
   const [erro, setErro] = useState('')
+  const perfil = usePerfil()
+  const lista = useFlip<HTMLUListElement>([fila])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setEu(data.session?.user.id ?? null))
@@ -65,52 +70,44 @@ export function Fila() {
 
   if (atual && eu) return <Prontuario item={atual} eu={eu} voltar={() => setAtual(null)} />
 
+  const n = fila?.length ?? 0
   return (
-    <>
-      <div className="linha topo">
-        <h1>Fila de atendimento</h1>
-        <button className="secundario" onClick={carregar}>Atualizar fila</button>
-      </div>
+    <section>
+      <h1>{saudacao()}, {chamarPor(perfil.nome)}</h1>
+      <p className="sub" aria-live="polite">
+        {fila === null ? 'Carregando…' : n ? `${n} ${n === 1 ? 'paciente aguarda' : 'pacientes aguardam'}. Os mais urgentes vêm primeiro.` : 'Ninguém aguardando agora.'}
+      </p>
       {erro && <p role="alert" className="erro">{erro}</p>}
-      <table>
-        <thead>
-          <tr><th>Risco</th><th>Paciente</th><th>Queixa</th><th>Chegou</th><th>Consulta</th><th><span className="sr">Ações</span></th></tr>
-        </thead>
-        <tbody>
-          {fila?.map((i) => (
-            <tr key={i.id}>
-              <td>
-                {i.triagem
-                  ? <span className={`status risco-${i.triagem.risco}`}>{NOME_RISCO[i.triagem.risco].split(' · ')[0]}</span>
-                  : <span className="vazio">Sem triagem</span>}
-              </td>
-              <td>{i.pacientes.nome}, {idade(i.pacientes.nascimento)} anos</td>
-              <td>{i.triagem?.queixa}</td>
-              <td>{hora(i.chegada_em)}</td>
-              <td>{hora(i.inicio)}</td>
-              <td className="acoes">
-                <button onClick={() => chamar(i)}>{i.status === 'em_atendimento' ? 'Continuar' : 'Chamar'}</button>
-              </td>
-            </tr>
-          ))}
-          {!fila && <tr><td colSpan={6}>Carregando…</td></tr>}
-          {fila?.length === 0 && <tr><td colSpan={6}>Ninguém aguardando atendimento.</td></tr>}
-        </tbody>
-      </table>
+      <ul className="fila entrada" ref={lista}>
+        {fila?.map((i) => (
+          <li key={i.id} data-chave={i.id} className={`r-${i.triagem?.risco ?? 'azul'}`}>
+            <span className="faixa" aria-hidden />
+            <div>
+              <div className="quem-pac">{i.pacientes.nome} <span className="fraco">· {idade(i.pacientes.nascimento)} anos</span></div>
+              {i.triagem && <div>{i.triagem.queixa}</div>}
+              <div style={{ marginTop: 6 }}>
+                {i.triagem ? <EtiquetaRisco risco={i.triagem.risco} /> : <span className="pill s-agendado">Sem triagem</span>}
+                <span className="fraco"> · chegou às {hora(i.chegada_em)}</span>
+              </div>
+            </div>
+            <button className="btn" onClick={() => chamar(i)}>{i.status === 'em_atendimento' ? 'Continuar' : 'Chamar'}</button>
+          </li>
+        ))}
+      </ul>
 
       {atendidos.length > 0 && (
-        <section aria-labelledby="atendidos">
+        <section className="secao" aria-labelledby="atendidos">
           <h2 id="atendidos">Atendidos hoje</h2>
-          <ul className="resultados">
+          <ul className="lista">
             {atendidos.map((i) => (
-              <li key={i.id} className="linha">
-                <span>{hora(i.inicio)} · {i.pacientes.nome}</span>
-                <button className="secundario" onClick={() => setAtual(i)}>Abrir prontuário</button>
+              <li key={i.id}>
+                <span><span className="hora">{hora(i.inicio)}</span>{i.pacientes.nome}</span>
+                <button className="btn texto pequeno" onClick={() => setAtual(i)}>Abrir prontuário</button>
               </li>
             ))}
           </ul>
         </section>
       )}
-    </>
+    </section>
   )
 }

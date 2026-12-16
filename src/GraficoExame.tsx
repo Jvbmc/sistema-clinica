@@ -3,10 +3,10 @@ import { useState } from 'react'
 export type PontoExame = { data: string; valor: number }
 
 // Um gráfico por exame (unidades diferentes nunca dividem eixo). Uma série só: sem legenda,
-// o título nomeia a linha. Cores da paleta de referência validada (série 1 sobre fundo branco).
-const COR = '#257de0'
-const TINTA2 = '#666666'
-const GRADE = '#e7e7e7'
+// o título nomeia a linha. Verde da casa sobre a superfície creme; tintas recessivas.
+const COR = '#3d6b4f'
+const TINTA2 = '#5d5a52'
+const GRADE = '#ebe4d8'
 const BASE = '#c2c2c2'
 
 const L = 320
@@ -41,33 +41,34 @@ export function GraficoExame({ nome, unidade, referencia, pontos }: {
   const ultimo = ps.length - 1
 
   return (
-    <figure className="grafico">
+    <figure className="grafico cartao" style={{ margin: '0 0 20px' }}>
       <figcaption>
-        <strong>{nome}</strong> <span>({unidade}{referencia ? ` · referência ${referencia}` : ''})</span>
+        <h3 style={{ display: 'inline' }}>{nome}</h3> <span className="fraco">({unidade}{referencia ? ` · referência ${referencia}` : ''})</span>
       </figcaption>
       <div className="grafico-area">
         <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`${nome}: ${ps.map((p) => `${dataBR(p.data)} ${num(p.valor)} ${unidade}`).join('; ')}`}>
           {marcas.map((v) => (
             <g key={v}>
               <line x1={M.esq} x2={L - M.dir} y1={y(v)} y2={y(v)} stroke={GRADE} strokeWidth={1} />
-              <text x={M.esq - 6} y={y(v) + 4} textAnchor="end" fontSize={10} fill={TINTA2}>{num(v)}</text>
+              <text x={M.esq - 6} y={y(v) + 4} textAnchor="end" fontSize={12} fill={TINTA2}>{num(v)}</text>
             </g>
           ))}
           <line x1={M.esq} x2={L - M.dir} y1={A - M.base} y2={A - M.base} stroke={BASE} strokeWidth={1} />
-          <text x={x(t0)} y={A - 6} textAnchor={ps.length > 1 ? 'start' : 'middle'} fontSize={10} fill={TINTA2}>{dataBR(ps[0].data)}</text>
+          <text x={x(t0)} y={A - 6} textAnchor={ps.length > 1 ? 'start' : 'middle'} fontSize={12} fill={TINTA2}>{dataBR(ps[0].data)}</text>
           {ps.length > 1 && (
-            <text x={x(t1)} y={A - 6} textAnchor="end" fontSize={10} fill={TINTA2}>{dataBR(ps[ultimo].data)}</text>
+            <text x={x(t1)} y={A - 6} textAnchor="end" fontSize={12} fill={TINTA2}>{dataBR(ps[ultimo].data)}</text>
           )}
 
           {ativo !== null && (
             <line x1={x(tempos[ativo])} x2={x(tempos[ativo])} y1={M.topo} y2={A - M.base} stroke={BASE} strokeWidth={1} />
           )}
-          <path d={caminho} fill="none" stroke={COR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path className="linha-g" pathLength={1} d={caminho} />
           {ps.map((p, i) => (
-            <circle key={p.data} cx={x(tempos[i])} cy={y(p.valor)} r={ativo === i ? 5 : 4} fill={COR} stroke="#fff" strokeWidth={2} />
+            <circle key={p.data} cx={x(tempos[i])} cy={y(p.valor)} r={ativo === i ? 6 : 5} fill="#fffdf9" stroke={COR} strokeWidth={2.5} />
           ))}
-          {/* rótulo direto só no valor mais recente */}
-          <text x={x(t1) + 8} y={y(ps[ultimo].valor) + 4} fontSize={11} fontWeight={600} fill="#1c2430">{num(ps[ultimo].valor)}</text>
+          {/* rótulo direto só no primeiro e no mais recente: mostra de onde veio e onde está */}
+          {ultimo > 0 && <text x={x(t0)} y={y(ps[0].valor) - 10} textAnchor="middle" fontSize={13} fontWeight={700} fill="#2b2a26">{num(ps[0].valor)}</text>}
+          <text x={x(t1) + 10} y={y(ps[ultimo].valor) + 5} fontSize={13} fontWeight={700} fill="#2b2a26">{num(ps[ultimo].valor)}</text>
 
           {/* alvos de toque maiores que a marca; focáveis pelo teclado */}
           {ps.map((p, i) => (

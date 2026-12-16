@@ -1,7 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import '@fontsource/atkinson-hyperlegible-next/400.css'
+import '@fontsource/atkinson-hyperlegible-next/700.css'
 import './estilo.css'
+import { prefereReduzir } from './movimento'
+
+document.documentElement.classList.toggle('reduzir', prefereReduzir())
 
 // Só no site publicado: em desenvolvimento o cache atrapalharia o recarregamento.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')

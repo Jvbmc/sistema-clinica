@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import { MENU, NOME_PAPEL, type Papel } from './menu'
+import { MENU } from './menu'
+import { PerfilCtx, type Perfil } from './perfil'
+import { Aviso, Topo } from './Casca'
 import { Agenda } from './telas/Agenda'
 import { Pacientes } from './telas/Pacientes'
 import { Agendar } from './telas/Agendar'
@@ -10,7 +12,6 @@ import { Triagem } from './telas/Triagem'
 import { Fila } from './telas/Fila'
 import { MeusAtendimentos, MeusExames, MinhasConsultas } from './telas/Portal'
 import { Auditoria, Indicadores, Usuarios } from './telas/Gestor'
-import BarraSimulacao from './simulacao/BarraSimulacao'
 
 const TELAS: Record<string, React.ReactNode> = {
   '/agenda': <Agenda />,
@@ -25,8 +26,7 @@ const TELAS: Record<string, React.ReactNode> = {
   '/usuarios': <Usuarios />,
   '/auditoria': <Auditoria />,
 }
-
-type Perfil = { nome: string; papel: Papel }
+const LARGAS = ['/fila', '/indicadores']
 
 export function App() {
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined)
@@ -39,7 +39,6 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    setPerfil(undefined)
     if (!sessao) return
     supabase
       .from('perfis')
@@ -51,33 +50,31 @@ export function App() {
 
   if (!sessao || !perfil) return <p className="carregando">Carregando…</p>
 
-  const itens = MENU[perfil.papel]
   return (
-    <HashRouter>
-      {/* HashRouter leria "#conteudo" como rota: o foco vai direto para o main */}
-      <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); document.getElementById('conteudo')?.focus() }}>
-        Pular para o conteúdo
-      </a>
-      <BarraSimulacao papel={perfil.papel} />
-      <header>
-        <strong>Clínica</strong>
-        <nav aria-label="Principal">
-          {itens.map((i) => (
-            <NavLink key={i.caminho} to={i.caminho}>{i.rotulo}</NavLink>
-          ))}
-        </nav>
-        <span className="usuario">
-          {perfil.nome} · {NOME_PAPEL[perfil.papel]}
-        </span>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
-        <Routes>
-          {itens.map((i) => (
-            <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho]} />
-          ))}
-          <Route path="*" element={<Navigate to={itens[0].caminho} replace />} />
-        </Routes>
-      </main>
-    </HashRouter>
+    <PerfilCtx.Provider value={perfil}>
+      <HashRouter>
+        {/* HashRouter leria "#conteudo" como rota: o foco vai direto para o main */}
+        <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); document.getElementById('conteudo')?.focus() }}>
+          Pular para o conteúdo
+        </a>
+        <Topo perfil={perfil} />
+        <Conteudo perfil={perfil} />
+        <Aviso />
+      </HashRouter>
+    </PerfilCtx.Provider>
+  )
+}
+
+function Conteudo({ perfil }: { perfil: Perfil }) {
+  const { pathname } = useLocation()
+  const itens = MENU[perfil.papel]
+  // a chave refaz a entrada da tela a cada troca de rota ou de papel
+  return (
+    <main id="conteudo" tabIndex={-1} key={`${perfil.papel}${pathname}`} className={`tela${LARGAS.includes(pathname) ? ' largo' : ''}`}>
+      <Routes>
+        {itens.map((i) => <Route key={i.caminho} path={i.caminho} element={TELAS[i.caminho]} />)}
+        <Route path="*" element={<Navigate to={itens[0].caminho} replace />} />
+      </Routes>
+    </main>
   )
 }

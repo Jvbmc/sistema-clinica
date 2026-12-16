@@ -1,94 +1,135 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { CalendarPlus, Check, Clock, SunHorizon, X } from '@phosphor-icons/react'
 import { supabase } from '../supabase'
 import { NOME_STATUS, hojeLocal, hora, limitesDoDia, type Status } from '../agenda'
-import { listarMedicos, mensagemDeErro, type Medico } from '../dados'
+import { mensagemDeErro } from '../dados'
+import { avisar } from '../aviso'
+import { confirmar } from '../confirmar'
+import { chamar, usePerfil } from '../perfil'
+import { saudacao, sair, useEntrada, useFlip } from '../movimento'
 
-type Item = { id: string; inicio: string; status: Status; profissional_id: string; pacientes: { nome: string } }
+type Item = { id: string; inicio: string; status: Status; pacientes: { nome: string }; perfis: { nome: string } | null }
+
+export const IconeStatus = ({ status }: { status: Status }) =>
+  status === 'agendado' ? <Clock aria-hidden className="ic" weight="bold" />
+    : status === 'faltou' || status === 'cancelado' ? <X aria-hidden className="ic" weight="bold" />
+      : <Check aria-hidden className="ic" weight="bold" />
+
+export const EtiquetaStatus = ({ status }: { status: Status }) =>
+  <span className={`pill s-${status}`}><IconeStatus status={status} />{status === 'faltou' ? 'Não veio' : NOME_STATUS[status]}</span>
 
 export function Agenda() {
+  const perfil = usePerfil()
   const [params, setParams] = useSearchParams()
   const dia = params.get('dia') ?? hojeLocal()
-  const [medicos, setMedicos] = useState<Medico[]>([])
-  const [itens, setItens] = useState<Item[]>([])
+  const ehHoje = dia === hojeLocal()
+  const [itens, setItens] = useState<Item[] | null>(null)
   const [erro, setErro] = useState('')
+  const [mudou, setMudou] = useState<string | null>(null)
+  const ocupado = useRef(false)
 
-  async function carregar() {
+  async function buscar() {
     const [de, ate] = limitesDoDia(dia)
     const { data, error } = await supabase
       .from('agendamentos')
-      .select('id, inicio, status, profissional_id, pacientes(nome)')
+      .select('id, inicio, status, pacientes(nome), perfis(nome)')
       .gte('inicio', de)
       .lt('inicio', ate)
       .order('inicio')
-    if (error) return setErro('Não foi possível carregar a agenda.')
-    setItens(data as unknown as Item[])
+    if (error) { setErro('Não foi possível carregar a agenda.'); return null }
+    return data as unknown as Item[]
   }
+  useEffect(() => { buscar().then((d) => d && setItens(d)) }, [dia])
 
-  useEffect(() => {
-    listarMedicos().then(setMedicos, () => setErro('Não foi possível carregar os profissionais.'))
-  }, [])
-  useEffect(() => {
-    carregar()
-  }, [dia])
+  const proximo = ehHoje ? itens?.find((i) => i.status === 'agendado') : undefined
+  const cartao = useEntrada<HTMLDivElement>(proximo?.id ?? 'fim')
+  const lista = useFlip<HTMLUListElement>([itens], mudou)
 
-  async function mudar(item: Item, status: Status) {
-    if (status === 'cancelado' && !confirm(`Cancelar a consulta de ${item.pacientes.nome} às ${hora(item.inicio)}?`)) return
-    const extra = status === 'chegou' ? { chegada_em: new Date().toISOString() } : {}
+  async function mudar(item: Item, status: Status, texto: string, podeDesfazer: boolean) {
+    if (ocupado.current) return // clique duplo no meio da troca
+    ocupado.current = true
+    const extra = status === 'chegou' ? { chegada_em: new Date().toISOString() } : status === 'agendado' ? { chegada_em: null } : {}
     const { error } = await supabase.from('agendamentos').update({ status, ...extra }).eq('id', item.id)
-    if (error) return setErro(mensagemDeErro(error, 'Não foi possível mudar o status.'))
+    if (error) { setErro(mensagemDeErro(error, 'Não foi possível mudar a consulta.')); ocupado.current = false; return }
     setErro('')
-    carregar()
+    const novos = await buscar()
+    // o cartão só troca de conteúdo se o próximo paciente mudou
+    if (novos && ehHoje && novos.find((i) => i.status === 'agendado')?.id !== proximo?.id) await sair(cartao.current)
+    setMudou(item.id)
+    if (novos) setItens(novos)
+    ocupado.current = false
+    avisar(texto, podeDesfazer ? () => mudar(item, 'agendado', `Pronto, ${primeiro(item)} voltou para a agenda.`, false) : undefined)
   }
 
-  const ehHoje = dia === hojeLocal()
+  async function cancelar(item: Item) {
+    if (await confirmar({ titulo: 'Cancelar esta consulta?', texto: `${item.pacientes.nome}, às ${hora(item.inicio)}. O horário fica livre.`, sim: 'Sim, cancelar', perigo: true }))
+      mudar(item, 'cancelado', `Consulta de ${primeiro(item)} cancelada.`, true)
+  }
+
+  const chegaram = itens?.filter((i) => !['agendado', 'faltou', 'cancelado'].includes(i.status)).length ?? 0
+  const ativos = itens?.filter((i) => i.status !== 'cancelado').length ?? 0
   return (
-    <>
-      <div className="linha topo">
-        <h1>Agenda</h1>
-        <label>
-          Dia
+    <section>
+      <div className="topo">
+        <div>
+          <h1>{ehHoje ? `${saudacao()}, ${chamar(perfil.nome)}` : 'Agenda'}</h1>
+          <p className="sub" aria-live="polite">
+            {itens === null ? 'Carregando…' : ehHoje
+              ? `Hoje são ${ativos} ${ativos === 1 ? 'consulta' : 'consultas'}. ${chegaram} ${chegaram === 1 ? 'paciente já chegou' : 'pacientes já chegaram'}.`
+              : `${ativos} ${ativos === 1 ? 'consulta' : 'consultas'} neste dia.`}
+          </p>
+        </div>
+        <label className="campo">Ver outro dia
           <input type="date" value={dia} onChange={(e) => e.target.value && setParams({ dia: e.target.value })} />
         </label>
-        <Link className="botao" to={`/agendar?dia=${dia}`}>Novo agendamento</Link>
       </div>
       {erro && <p role="alert" className="erro">{erro}</p>}
 
-      {medicos.map((m) => {
-        const doMedico = itens.filter((i) => i.profissional_id === m.id)
-        return (
-          <section key={m.id} aria-labelledby={`med-${m.id}`}>
-            <h2 id={`med-${m.id}`}>{m.nome}</h2>
-            {doMedico.length === 0 ? (
-              <p className="vazio">Nenhuma consulta neste dia.</p>
+      {ehHoje && itens && (
+        <div className="cartao destaque">
+          <div ref={cartao}>
+            {proximo ? (
+              <>
+                <span className="quando"><Clock aria-hidden className="ic" /> Próximo, às {hora(proximo.inicio)}</span>
+                <div className="nome">{proximo.pacientes.nome}</div>
+                {proximo.perfis && <div>Consulta com {proximo.perfis.nome}</div>}
+                <div className="acoes">
+                  <button className="btn" onClick={() => mudar(proximo, 'chegou', `Chegada de ${primeiro(proximo)} marcada.`, true)}>
+                    <Check aria-hidden className="ic" weight="bold" /> Marcar chegada
+                  </button>
+                  <button className="btn sec" onClick={() => mudar(proximo, 'faltou', `${primeiro(proximo)} marcada como "não veio".`, true)}>Não veio</button>
+                </div>
+              </>
             ) : (
-              <table>
-                <thead>
-                  <tr><th>Hora</th><th>Paciente</th><th>Status</th><th><span className="sr">Ações</span></th></tr>
-                </thead>
-                <tbody>
-                  {doMedico.map((i) => (
-                    <tr key={i.id} className={i.status === 'cancelado' || i.status === 'faltou' ? 'apagado' : ''}>
-                      <td>{hora(i.inicio)}</td>
-                      <td>{i.pacientes.nome}</td>
-                      <td><span className={`status status-${i.status}`}>{NOME_STATUS[i.status]}</span></td>
-                      <td className="acoes">
-                        {i.status === 'agendado' && (
-                          <>
-                            {ehHoje && <button onClick={() => mudar(i, 'chegou')}>Chegou</button>}
-                            {ehHoje && <button className="secundario" onClick={() => mudar(i, 'faltou')}>Faltou</button>}
-                            <button className="secundario" onClick={() => mudar(i, 'cancelado')}>Cancelar</button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="fim">
+                <SunHorizon weight="fill" aria-hidden />
+                <p className="nome">Ninguém mais esperado hoje</p>
+                <p className="fraco">Bom trabalho, {chamar(perfil.nome)}.</p>
+              </div>
             )}
-          </section>
-        )
-      })}
-    </>
+          </div>
+        </div>
+      )}
+
+      <h2>{!ehHoje ? 'Consultas' : proximo ? 'As outras consultas de hoje' : 'Todas as consultas de hoje'}</h2>
+      <ul className="lista entrada" ref={lista}>
+        {itens?.filter((i) => i.id !== proximo?.id).map((i) => (
+          <li key={i.id} data-chave={i.id} className={i.status === 'cancelado' || i.status === 'faltou' ? 'apagado' : ''}>
+            <span><span className="hora">{hora(i.inicio)}</span>{i.pacientes.nome}{i.perfis && <span className="fraco"> · {i.perfis.nome}</span>}</span>
+            <span className="lado">
+              {i.status === 'agendado' && <button className="btn texto pequeno" onClick={() => cancelar(i)}>Cancelar</button>}
+              <EtiquetaStatus status={i.status} />
+            </span>
+          </li>
+        ))}
+        {itens?.length === 0 && <li className="vazio">Nenhuma consulta neste dia.</li>}
+      </ul>
+      <div className="acoes">
+        <Link className="btn sec" to={`/agendar?dia=${dia}`}><CalendarPlus aria-hidden className="ic" /> Novo agendamento</Link>
+      </div>
+    </section>
   )
 }
+
+const primeiro = (i: Item) => i.pacientes.nome.split(' ')[0]

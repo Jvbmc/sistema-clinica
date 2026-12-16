@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { horariosLivres, preencherDias, type Status } from './agenda'
+import { horariosLivres, preencherDias, proximosDias, type Status } from './agenda'
 
 const dia = '2030-03-04'
 const antes = new Date('2030-03-03T12:00')
@@ -43,4 +43,10 @@ test('preenche os dias sem atendimento com zero, do mais antigo para hoje', () =
     { dia: '2026-12-14', atendimentos: 3 },
     { dia: '2026-12-15', atendimentos: 0 },
   ])
+})
+
+test('próximos dias pulam domingo e têm rótulo curto', () => {
+  const dias = proximosDias('2026-12-19', 3) // sábado
+  expect(dias.map((d) => d.dia)).toEqual(['2026-12-19', '2026-12-21', '2026-12-22'])
+  expect(dias[1].rotulo).toBe('Seg, 21/12')
 })

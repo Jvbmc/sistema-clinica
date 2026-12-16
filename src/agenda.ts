@@ -65,3 +65,16 @@ export function preencherDias(porDia: { dia: string; atendimentos: number }[], d
     return { dia, atendimentos: mapa.get(dia) ?? 0 }
   })
 }
+
+const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+/** `n` dias a partir de `dia` (inclusive), sem domingo, com rótulo "Seg, 21/12". */
+export function proximosDias(dia: string, n: number) {
+  const d = new Date(`${dia}T12:00`)
+  const dias: { dia: string; rotulo: string }[] = []
+  while (dias.length < n) {
+    if (d.getDay() !== 0)
+      dias.push({ dia: hojeLocal(d), rotulo: `${SEMANA[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` })
+    d.setDate(d.getDate() + 1)
+  }
+  return dias
+}

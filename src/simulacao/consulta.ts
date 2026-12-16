@@ -75,9 +75,12 @@ class Consulta implements PromiseLike<Resultado> {
   lt(c: string, v: string | number) { this.filtros.push((l) => l[c] != null && (l[c] as string) < v); return this }
   like(c: string, padrao: string) { return this.padrao(c, padrao, '') }
   ilike(c: string, padrao: string) { return this.padrao(c, padrao, 'i') }
+  // shortcut: ilike também ignora acento, como um ilike sobre unaccent(); o banco real precisaria da extensão unaccent
   private padrao(c: string, padrao: string, flags: string) {
+    const tira = (t: string) => (flags ? t.normalize('NFD').replace(/[̀-ͯ]/g, '') : t)
+    padrao = tira(padrao)
     const re = new RegExp('^' + padrao.split('%').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', flags)
-    this.filtros.push((l) => re.test(String(l[c] ?? '')))
+    this.filtros.push((l) => re.test(tira(String(l[c] ?? ''))))
     return this
   }
   order(col: string, op?: { ascending?: boolean }) { this.ordens.push({ col, asc: op?.ascending ?? true }); return this }

@@ -118,8 +118,8 @@ export function Aviso() {
     <div className={`aviso${aviso ? ' mostra' : ''}`} role="status" aria-live="polite"
       onPointerEnter={() => pausarAviso(true)} onPointerLeave={() => pausarAviso(false)}
       onFocus={() => pausarAviso(true)} onBlur={() => pausarAviso(false)}>
-      <span>{a?.texto}</span>
-      {aviso?.desfazer && <button onClick={() => aviso.desfazer?.()}>Desfazer</button>}
+      <span aria-hidden={!aviso}>{a?.texto}</span>
+      {aviso?.desfazer && <button onClick={() => { document.getElementById('conteudo')?.focus({ preventScroll: true }); aviso.desfazer?.() }}>Desfazer</button>}
     </div>
   )
 }

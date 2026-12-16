@@ -133,7 +133,7 @@ function GraficoDias({ pontos }: { pontos: { dia: string; atendimentos: number }
               </g>
             )
           })}
-          {pontos[maior].atendimentos > 0 && (
+          {maior >= 0 && ( /* -1 quando nenhum dia teve atendimento */
             <text x={M.esq + (maior + 0.5) * passo} y={y(max) - 5} textAnchor="middle" fontSize={14} fontWeight={700} fill="#2b2a26">{max}</text>
           )}
           <text x={M.esq} y={A - 5} fontSize={13} fill="#5d5a52">{dataBR(pontos[0].dia)}</text>

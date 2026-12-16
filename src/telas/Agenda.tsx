@@ -95,10 +95,11 @@ export function Agenda() {
                 <div className="nome">{proximo.pacientes.nome}</div>
                 {proximo.perfis && <div>Consulta com {proximo.perfis.nome}</div>}
                 <div className="acoes">
-                  <button className="btn" onClick={() => mudar(proximo, 'chegou', `Chegada de ${primeiro(proximo)} marcada.`, true)}>
+                  <button className="btn" onClick={(e) => e.detail < 2 && mudar(proximo, 'chegou', `Chegada de ${primeiro(proximo)} marcada.`, true)}>
                     <Check aria-hidden className="ic" weight="bold" /> Marcar chegada
                   </button>
-                  <button className="btn sec" onClick={() => mudar(proximo, 'faltou', `${primeiro(proximo)} marcada como "não veio".`, true)}>Não veio</button>
+                  <button className="btn sec" onClick={(e) => e.detail < 2 && mudar(proximo, 'faltou', `Falta de ${primeiro(proximo)} marcada.`, true)}>Não veio</button>
+                  <button className="btn texto" onClick={() => cancelar(proximo)}>Cancelar consulta</button>
                 </div>
               </>
             ) : (
@@ -118,6 +119,8 @@ export function Agenda() {
           <li key={i.id} data-chave={i.id} className={i.status === 'cancelado' || i.status === 'faltou' ? 'apagado' : ''}>
             <span><span className="hora">{hora(i.inicio)}</span>{i.pacientes.nome}{i.perfis && <span className="fraco"> · {i.perfis.nome}</span>}</span>
             <span className="lado">
+              {/* fora de ordem: quem chega antes do horário também pode ser marcado */}
+              {i.status === 'agendado' && ehHoje && <button className="btn sec pequeno" onClick={(e) => e.detail < 2 && mudar(i, 'chegou', `Chegada de ${primeiro(i)} marcada.`, true)}>Marcar chegada</button>}
               {i.status === 'agendado' && <button className="btn texto pequeno" onClick={() => cancelar(i)}>Cancelar</button>}
               <EtiquetaStatus status={i.status} />
             </span>

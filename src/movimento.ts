@@ -26,7 +26,8 @@ export async function sair(el: Element | null, direcao = 0) {
   const de = { opacity: 1, transform: 'none' }
   const para = reduzido() ? { opacity: 0, transform: 'none' }
     : { opacity: 0, transform: direcao ? `translateX(${-direcao * 24}px)` : 'translateY(-8px)' }
-  await el.animate([de, para], { duration: 140, easing: 'ease-out', fill: 'forwards' }).finished
+  // cancelada pela entrada seguinte: tudo bem, quem chamou segue em frente
+  await el.animate([de, para], { duration: 140, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {})
 }
 
 // Conteúdo entra sempre que `chave` muda (par do `sair`).

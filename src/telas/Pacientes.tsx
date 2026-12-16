@@ -16,6 +16,7 @@ export function Pacientes() {
   const [editando, setEditando] = useState<Paciente | 'novo' | null>(null)
   const [erro, setErro] = useState('')
   const [salvo, setSalvo] = useState<string | null>(null)
+  const [recarga, setRecarga] = useState(0) // busca de novo mesmo se o termo não mudou
   const pedido = useRef(0)
   const linhas = useFlip<HTMLUListElement>([lista], salvo)
   const form = useEntrada<HTMLDivElement>(editando === 'novo' ? 'novo' : editando?.id ?? null)
@@ -32,7 +33,7 @@ export function Pacientes() {
       }
     }, termo ? 200 : 0)
     return () => clearTimeout(t)
-  }, [termo])
+  }, [termo, recarga])
 
   return (
     <section>
@@ -61,6 +62,7 @@ export function Pacientes() {
               setEditando(null)
               setSalvo(p.id)
               setTermo(p.nome)
+              setRecarga((n) => n + 1)
             }}
           />
         ) : (

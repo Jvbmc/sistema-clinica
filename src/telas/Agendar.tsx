@@ -46,13 +46,13 @@ export function Agendar() {
   }
   useEffect(() => { carregarHorarios() }, [medicoId, dia])
 
-  async function irPara(novo: number) {
+  async function irPara(novo: number, mensagem = '') {
     if (ocupado.current) return
     ocupado.current = true
     const d = novo > passo ? 1 : -1
     await sair(caixa.current, d)
     setDirecao(d)
-    setErro('')
+    setErro(mensagem) // o erro do passo anterior só aparece depois da troca
     setPasso(novo)
     ocupado.current = false
   }
@@ -68,9 +68,8 @@ export function Agendar() {
     })
     setSalvando(false)
     if (error) {
-      setErro(mensagemDeErro(error))
       carregarHorarios()
-      return irPara(1)
+      return irPara(1, mensagemDeErro(error))
     }
     avisar(`Consulta de ${paciente.nome.split(' ')[0]} marcada para ${rotuloDia(dia)}, ${hora(escolhido.inicio)}.`)
     navegar(`/agenda?dia=${dia}`)

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { saudacao, semAcento } from './movimento'
+import { sair, saudacao, semAcento } from './movimento'
 import { avisar, fecharAviso, ouvirAviso, pausarAviso, type Aviso } from './aviso'
 
 test('busca sem acento: "lu" acha "Lúcia"', () => {
@@ -29,4 +29,23 @@ test('aviso fica 6s e não some enquanto está pausado', () => {
   vi.advanceTimersByTime(6000)
   expect(visto).toBeNull()
   parar()
+})
+
+test('aviso novo não herda a pausa do anterior (Desfazer some com o foco nele)', () => {
+  vi.useFakeTimers()
+  let visto: Aviso = null
+  const parar = ouvirAviso((a) => { visto = a })
+  avisar('Chegada marcada.', () => {})
+  pausarAviso(true) // foco no Desfazer; o botão some sem disparar blur
+  avisar('Pronto, voltou para a agenda.')
+  vi.advanceTimersByTime(6000)
+  expect(visto).toBeNull()
+  parar()
+})
+
+test('sair não lança se a animação for cancelada no meio', async () => {
+  const cancelada = Promise.reject(new DOMException('cancelada', 'AbortError'))
+  cancelada.catch(() => {})
+  const el = { animate: () => ({ finished: cancelada }) } as unknown as Element
+  await expect(sair(el)).resolves.toBeUndefined()
 })

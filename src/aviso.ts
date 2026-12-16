@@ -15,9 +15,10 @@ function agendar() {
 }
 
 export function avisar(texto: string, desfazer?: () => void | Promise<void>) {
+  pausado = false // o foco pode ter sumido junto com o botão do aviso anterior
   emitir({ texto, desfazer, id: ++id })
   agendar()
 }
 export function pausarAviso(sim: boolean) { pausado = sim; if (!sim) agendar() }
-export function fecharAviso() { clearTimeout(tempo); emitir(null) }
+export function fecharAviso() { clearTimeout(tempo); pausado = false; emitir(null) }
 export function ouvirAviso(f: (a: Aviso) => void) { ouvintes.add(f); f(atual); return () => { ouvintes.delete(f) } }

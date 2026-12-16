@@ -1,0 +1,19 @@
+/* Sálvia e creme: cores, fonte e base comuns ao app e à página de apresentação. Raios: superfícies 20px, controles 12px. */
+:root {
+  --fundo: #f7f3ec; --superficie: #fffdf9; --texto: #2b2a26; --suave: #5d5a52; --linha: #ebe4d8; --borda: #cfc6b6;
+  --verde: #3d6b4f; --verde-claro: #e3eee5; --verde-escuro: #2c5a3d;
+  --areia: #efe9de; --areia-texto: #5b4a2e;
+  --perigo: #9b2c1b; --perigo-claro: #f6e2dc; --perigo-texto: #8a2f17;
+  --sombra: 0 6px 20px rgba(61, 80, 60, .10);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --r-sup: 20px; --r-ctl: 12px;
+  font: 19px/1.55 "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
+:focus-visible { outline: 3px solid #b5770c; outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

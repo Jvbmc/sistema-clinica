@@ -2,7 +2,7 @@
 // Guarda só os arquivos do próprio site (o app). Respostas do Supabase — dados de saúde — nunca vão para o cache,
 // para não ficarem no aparelho depois de sair da conta.
 // shortcut: arquivos antigos com hash ficam no cache até o nome CACHE mudar; trocar a versão quando o cache crescer.
-const CACHE = 'clinica-v1'
+const CACHE = 'clinica-v2'
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -27,11 +27,11 @@ self.addEventListener('fetch', (e) => {
   if (pedido.method !== 'GET' || new URL(pedido.url).origin !== self.location.origin) return
 
   if (pedido.mode === 'navigate') {
-    // Página: rede primeiro (sempre a versão nova); sem rede, a última guardada.
+    // Página: rede primeiro (sempre a versão nova); sem rede, a última guardada dela mesma.
     e.respondWith(
       fetch(pedido)
         .then((r) => guardar(pedido, r))
-        .catch(() => caches.match(pedido).then((r) => r || caches.match('./'))),
+        .catch(() => caches.match(pedido)),
     )
     return
   }

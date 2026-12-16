@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ArrowCounterClockwise, CaretDown, ChartBar, Desk, Heartbeat, Leaf, Stethoscope, User } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CaretDown, Info, ChartBar, Desk, Heartbeat, Leaf, Stethoscope, User } from '@phosphor-icons/react'
 import { MENU, NOME_PAPEL, type Papel } from './menu'
 import { iniciais, type Perfil } from './perfil'
 import { gravarReduzir, prefereReduzir } from './movimento'
@@ -103,6 +103,7 @@ function MenuUsuario({ perfil }: { perfil: Perfil }) {
           <input type="checkbox" checked={reduzir} onChange={(e) => { gravarReduzir(e.target.checked); setReduzir(e.target.checked) }} /> Reduzir movimento
         </label>
         <button className="item" onClick={recomecarTudo}><ArrowCounterClockwise aria-hidden className="ic" /> Recomeçar do zero</button>
+        <a className="item" href="./"><Info aria-hidden className="ic" /> Sobre este projeto</a>
       </div>
     </div>
   )

@@ -5,9 +5,9 @@ import '@fontsource/atkinson-hyperlegible-next/400.css'
 import '@fontsource/atkinson-hyperlegible-next/700.css'
 import './tokens.css'
 import './estilo.css'
-import { prefereReduzir, vigiarFoco } from './movimento'
+import { reduzido, vigiarFoco } from './movimento'
 
-document.documentElement.classList.toggle('reduzir', prefereReduzir())
+document.documentElement.classList.toggle('reduzir', reduzido())
 vigiarFoco()
 
 // Só no site publicado: em desenvolvimento o cache atrapalharia o recarregamento.

@@ -15,8 +15,18 @@ if (typeof location !== 'undefined') {
   if (destino) location.replace(destino)
 }
 
-// o vídeo só toca sozinho para quem não pediu menos movimento (no aparelho ou no menu do app)
+// o vídeo só toca sozinho para quem não pediu menos movimento no aparelho
 if (typeof document !== 'undefined' && !reduzido()) {
   const video = document.querySelector('video')
   video?.play().catch(() => {}) // navegador pode recusar; os controles continuam lá
 }
+
+// Links internos rolam até o alvo sem deixar "#" no endereço.
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]')
+  const alvo = a && document.getElementById(a.hash.slice(1))
+  if (!alvo) return
+  e.preventDefault()
+  alvo.scrollIntoView()
+  alvo.focus({ preventScroll: true })
+})

@@ -3,7 +3,6 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { ArrowCounterClockwise, CaretDown, Info, ChartBar, Desk, Heartbeat, Leaf, Stethoscope, User } from '@phosphor-icons/react'
 import { MENU, NOME_PAPEL, type Papel } from './menu'
 import { iniciais, type Perfil } from './perfil'
-import { gravarReduzir, prefereReduzir } from './movimento'
 import { fecharAviso, ouvirAviso, pausarAviso, type Aviso as TAviso } from './aviso'
 import { confirmar } from './confirmar'
 import { recomecar, trocarPapel } from './simulacao'
@@ -60,7 +59,6 @@ export function Topo({ perfil }: { perfil: Perfil }) {
 
 function MenuUsuario({ perfil }: { perfil: Perfil }) {
   const [aberto, setAberto] = useState(false)
-  const [reduzir, setReduzir] = useState(prefereReduzir)
   const caixa = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
 
@@ -99,9 +97,6 @@ function MenuUsuario({ perfil }: { perfil: Perfil }) {
           })}
         </div>
         <hr />
-        <label className="item">
-          <input type="checkbox" checked={reduzir} onChange={(e) => { gravarReduzir(e.target.checked); setReduzir(e.target.checked) }} /> Reduzir movimento
-        </label>
         <button className="item" onClick={recomecarTudo}><ArrowCounterClockwise aria-hidden className="ic" /> Recomeçar do zero</button>
         <a className="item" href="./"><Info aria-hidden className="ic" /> Sobre este projeto</a>
       </div>

@@ -6,7 +6,7 @@ Sistema para uma clínica pequena: recepção, triagem, prontuário, portal do p
 
 ![Agenda do dia da recepção](public/midia/agenda.png)
 
-O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fictícios. O menu no seu nome (canto de cima) troca o papel (Recepção, Enfermagem, Médico, Paciente, Gestor), liga "Reduzir movimento" e tem "Recomeçar do zero". Os dados ficam só na sua aba: ninguém mais vê, e somem quando ela fecha.
+O site é uma **simulação**: abre direto, sem conta, com pacientes e agenda fictícios. O menu no seu nome (canto de cima) troca o papel (Recepção, Enfermagem, Médico, Paciente, Gestor) e tem "Recomeçar do zero". Os dados ficam só na sua aba: ninguém mais vê, e somem quando ela fecha.
 
 > Dados fictícios. A classificação de risco é uma sugestão para estudo, não um dispositivo médico.
 
